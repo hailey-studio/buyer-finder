@@ -9,7 +9,7 @@ Describe what you sell and which country you want to sell into. Buyer Finder fin
 
 ## Why I built this
 
-My family runs a small export business in Zhejiang. We still find new buyers the traditional way: referrals from people we know, exhibiting at trade fairs and summits, promoting our products on social media, and digging through data online by hand.
+Small exporters still find new buyers the traditional way: referrals from people they know, exhibiting at trade fairs and summits, promoting products on social media, and digging through data online by hand.
 
 I felt this wasn't efficient enough, and it has real problems:
 - Data scraped online is often inaccurate, and a lot of useful information isn't public.

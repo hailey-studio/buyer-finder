@@ -7,7 +7,7 @@ which let me move from idea to a working, deployed tool in two days.
 
 ## The problem I chose
 
-My family runs a small export business in Zhejiang. New buyers come from referrals, trade fairs,
+Small exporters find new buyers through referrals, trade fairs,
 social media and data scraped by hand. It is slow, and much of what you find online is wrong or out of date.
 I set one goal: an exporter types what they make and where they want to sell, and gets real importers and
 distributors, proof for each one, and a first email.

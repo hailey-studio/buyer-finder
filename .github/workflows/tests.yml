@@ -1,0 +1,20 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      # Every network call is replaced in the tests, so no API key is needed
+      - run: python -m pytest tests -q
+      # Recompute the sample's metrics; fails if they no longer match the saved summary
+      - run: python eval/score_results.py

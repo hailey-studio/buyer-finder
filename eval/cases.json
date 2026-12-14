@@ -1,7 +1,7 @@
 {
   "name": "Buyer Finder evaluation set",
-  "version": "2026-11-30",
-  "about": "Each case is one search a user could type. Run them with eval/run_eval.py, then label every company by hand with one of the labels below, using the case's counts_as_buyer and false_buyers. The automatic metrics (fully verified, website confirmed, quotes checked) come from the app's own checks; the hand labels show how many of those are real buyers.",
+  "version": "2026-12-14",
+  "about": "Each case is one search a user could type. Run them with eval/run_eval.py, then label every company by hand with one of the labels below, using the case's counts_as_buyer and false_buyers. The automatic metrics (fully verified, website confirmed, quotes checked) come from the app's own checks; the hand labels show how many of those are real buyers. Version 2026-12-14 adds Africa, South Asia, East Asia and Oceania (BF084 to BF100) so every region the app is marketed for is covered.",
   "labels": {
     "buyer": "Importer, distributor, wholesaler, retail chain or brand owner in the target country that buys this product (or has it made) in bulk for resale",
     "end_user": "Buys this product for its own use (a factory, farm, hotel, restaurant). Counts as a buyer only when the case says so (for example a component or packaging that goes into what they make)",
@@ -1609,6 +1609,346 @@
         "Government pages"
       ],
       "watch_for": "Product and country typed in Chinese."
+    },
+    {
+      "id": "BF084",
+      "input": {
+        "product": "solar water pumps",
+        "country": "South Africa",
+        "seller": "A factory in China that makes solar water pumps for export"
+      },
+      "country_en": "South Africa",
+      "region": "Africa",
+      "category": "machinery",
+      "input_language": "en",
+      "counts_as_buyer": "South African irrigation and borehole equipment distributors, agricultural supply wholesalers, solar wholesalers that stock pumps",
+      "false_buyers": [
+        "South African pump makers (competitors)",
+        "Single-farm installers with no stock",
+        "Government water agency pages",
+        "Gumtree or Takealot listings"
+      ],
+      "watch_for": "Takealot is a marketplace; a farm co-op that buys for members counts as a buyer."
+    },
+    {
+      "id": "BF085",
+      "input": {
+        "product": "LED street lights",
+        "country": "Nigeria",
+        "seller": "A factory in China that makes LED street lights for export"
+      },
+      "country_en": "Nigeria",
+      "region": "Africa",
+      "category": "lighting",
+      "input_language": "en",
+      "counts_as_buyer": "Nigerian electrical wholesalers and lighting distributors, EPC contractors that buy for projects, importers in Lagos trade markets",
+      "false_buyers": [
+        "Local assembly plants (competitors)",
+        "Jumia or Konga listings",
+        "State government tender pages",
+        "Freight forwarders"
+      ],
+      "watch_for": "Many Nigerian importers have no website and only a Facebook page: those are not confirmed websites."
+    },
+    {
+      "id": "BF086",
+      "input": {
+        "product": "motorcycle spare parts",
+        "country": "Kenya",
+        "seller": "A factory in China that makes motorcycle spare parts for export"
+      },
+      "country_en": "Kenya",
+      "region": "Africa",
+      "category": "auto_parts",
+      "input_language": "en",
+      "counts_as_buyer": "Kenyan motorcycle parts importers and wholesalers, boda boda dealers with stock, auto parts distributors in Nairobi and Mombasa",
+      "false_buyers": [
+        "Motorcycle assemblers (competitors for parts they make)",
+        "Repair garages",
+        "Jiji or Kilimall listings",
+        "Ride-hailing companies"
+      ],
+      "watch_for": "Boda boda dealers that sell parts in volume count as buyers."
+    },
+    {
+      "id": "BF087",
+      "input": {
+        "product": "ceramic floor tiles",
+        "country": "Morocco",
+        "seller": "A factory in China that makes ceramic floor tiles for export"
+      },
+      "country_en": "Morocco",
+      "region": "Africa",
+      "category": "building_materials",
+      "input_language": "en",
+      "counts_as_buyer": "Moroccan building material importers and distributors, tile showrooms with wholesale sales, construction material wholesalers",
+      "false_buyers": [
+        "Moroccan tile factories (competitors)",
+        "Tiling contractors",
+        "Property developers",
+        "Avito listings"
+      ],
+      "watch_for": "Moroccan pages are often in French: the app must not reject them as foreign. Typed in English."
+    },
+    {
+      "id": "BF088",
+      "input": {
+        "product": "plastic packaging film",
+        "country": "Ghana",
+        "seller": "A factory in China that makes plastic packaging film for export"
+      },
+      "country_en": "Ghana",
+      "region": "Africa",
+      "category": "food_packaging",
+      "input_language": "en",
+      "counts_as_buyer": "Ghanaian food and beverage packers that buy film in volume, packaging distributors, importers in Accra and Tema",
+      "false_buyers": [
+        "Local film extruders (competitors)",
+        "Tolon or Jumia listings",
+        "Trade fair pages",
+        "Ghana Standards Authority pages"
+      ],
+      "watch_for": "A food packer is an end user that counts as a buyer here (packaging goes into what they sell)."
+    },
+    {
+      "id": "BF089",
+      "input": {
+        "product": "industrial sewing machines",
+        "country": "Bangladesh",
+        "seller": "A factory in China that makes industrial sewing machines for export"
+      },
+      "country_en": "Bangladesh",
+      "region": "South Asia",
+      "category": "machinery",
+      "input_language": "en",
+      "counts_as_buyer": "Bangladeshi garment machinery importers and dealers, garment factories in Dhaka and Chittagong that buy machines in volume",
+      "false_buyers": [
+        "Sewing machine brands' own Dhaka offices (competitors)",
+        "Garment buying houses (service)",
+        "Daraz listings",
+        "BGMEA association pages"
+      ],
+      "watch_for": "A garment factory is an end user that counts as a buyer: it buys machines, it does not make them."
+    },
+    {
+      "id": "BF090",
+      "input": {
+        "product": "solar panels",
+        "country": "Pakistan",
+        "seller": "A factory in China that makes solar panels for export"
+      },
+      "country_en": "Pakistan",
+      "region": "South Asia",
+      "category": "electronics",
+      "input_language": "en",
+      "counts_as_buyer": "Pakistani solar importers and distributors, EPC companies that buy in volume, electrical wholesalers in Karachi and Lahore",
+      "false_buyers": [
+        "Pakistani panel assemblers (competitors)",
+        "Single-home installers with no stock",
+        "Daraz or OLX listings",
+        "AEDB government pages"
+      ],
+      "watch_for": "Pakistan imports most panels from China: expect many importers and many sellers of panels; sellers with stock count."
+    },
+    {
+      "id": "BF091",
+      "input": {
+        "product": "surgical instruments",
+        "country": "India",
+        "seller": "A factory in China that makes surgical instruments for export"
+      },
+      "country_en": "India",
+      "region": "South Asia",
+      "category": "medical",
+      "input_language": "en",
+      "counts_as_buyer": "Indian hospital supply distributors and medical equipment dealers that import instruments, hospital groups with central purchasing",
+      "false_buyers": [
+        "Sialkot or Indian instrument makers (competitors)",
+        "IndiaMART or TradeIndia listings",
+        "Single clinics",
+        "Medical colleges"
+      ],
+      "watch_for": "IndiaMART dominates Indian search results and is never a company."
+    },
+    {
+      "id": "BF092",
+      "input": {
+        "product": "tea packaging machines",
+        "country": "Sri Lanka",
+        "seller": "A factory in China that makes tea packaging machines for export"
+      },
+      "country_en": "Sri Lanka",
+      "region": "South Asia",
+      "category": "machinery",
+      "input_language": "en",
+      "counts_as_buyer": "Sri Lankan tea packers and exporters that buy packing lines, industrial machinery importers in Colombo",
+      "false_buyers": [
+        "Machine makers' agents that only sell one brand (unclear)",
+        "Tea Board pages",
+        "Tea auction brokers (service)",
+        "Freight forwarders"
+      ],
+      "watch_for": "Tea exporters are end users that count as buyers."
+    },
+    {
+      "id": "BF093",
+      "input": {
+        "product": "办公椅配件",
+        "country": "印度",
+        "seller": "A factory in China that makes office chair components (mechanisms, gas lifts, casters) for export"
+      },
+      "country_en": "India",
+      "region": "South Asia",
+      "category": "home",
+      "input_language": "zh",
+      "counts_as_buyer": "Indian office furniture makers that buy chair mechanisms, gas lifts and casters; furniture hardware importers and distributors",
+      "false_buyers": [
+        "Indian makers of chair mechanisms (competitors)",
+        "Office furniture retailers with no manufacturing or import",
+        "IndiaMART listings",
+        "Interior design studios"
+      ],
+      "watch_for": "Product and country typed in Chinese. A furniture maker buying components counts as a buyer."
+    },
+    {
+      "id": "BF094",
+      "input": {
+        "product": "pet grooming tools",
+        "country": "Japan",
+        "seller": "A factory in China that makes pet grooming tools for export"
+      },
+      "country_en": "Japan",
+      "region": "East Asia & Oceania",
+      "category": "pet",
+      "input_language": "en",
+      "counts_as_buyer": "Japanese pet product wholesalers and importers, pet store chains with central buying, grooming supply distributors",
+      "false_buyers": [
+        "Japanese grooming tool makers (competitors)",
+        "Rakuten or Amazon.co.jp listings",
+        "Single grooming salons",
+        "Pet shows"
+      ],
+      "watch_for": "Japanese company pages are often Japanese-only: the website check must still accept them."
+    },
+    {
+      "id": "BF095",
+      "input": {
+        "product": "stainless steel water bottles",
+        "country": "South Korea",
+        "seller": "A factory in China that makes stainless steel water bottles for export"
+      },
+      "country_en": "South Korea",
+      "region": "East Asia & Oceania",
+      "category": "home",
+      "input_language": "en",
+      "counts_as_buyer": "Korean promotional product companies, kitchenware importers and distributors, retail chains with private labels",
+      "false_buyers": [
+        "Korean bottle makers (competitors)",
+        "Coupang or Naver Smart Store listings",
+        "Design agencies",
+        "Government procurement pages"
+      ],
+      "watch_for": "Promotional product companies that order custom bottles count as buyers."
+    },
+    {
+      "id": "BF096",
+      "input": {
+        "product": "garden hose reels",
+        "country": "Australia",
+        "seller": "A factory in China that makes garden hose reels for export"
+      },
+      "country_en": "Australia",
+      "region": "East Asia & Oceania",
+      "category": "garden",
+      "input_language": "en",
+      "counts_as_buyer": "Australian hardware and garden wholesalers, hardware chains with central buying, irrigation distributors",
+      "false_buyers": [
+        "Australian reel makers (competitors)",
+        "eBay Australia listings",
+        "Landscaping services",
+        "Council pages"
+      ],
+      "watch_for": "Bunnings is a retail chain with central buying and counts as a buyer; a marketplace does not."
+    },
+    {
+      "id": "BF097",
+      "input": {
+        "product": "commercial kitchen equipment",
+        "country": "New Zealand",
+        "seller": "A factory in China that makes commercial kitchen equipment for export"
+      },
+      "country_en": "New Zealand",
+      "region": "East Asia & Oceania",
+      "category": "machinery",
+      "input_language": "en",
+      "counts_as_buyer": "New Zealand hospitality equipment importers and distributors, catering supply wholesalers",
+      "false_buyers": [
+        "Local fabricators of stainless benches (competitors)",
+        "Trade Me listings",
+        "Restaurants (end users)",
+        "Kitchen design consultants"
+      ],
+      "watch_for": ".co.nz is the local domain; .com.au sites are another country."
+    },
+    {
+      "id": "BF098",
+      "input": {
+        "product": "LED grow lights",
+        "country": "Australia",
+        "seller": "A factory in China that makes LED grow lights for export"
+      },
+      "country_en": "Australia",
+      "region": "East Asia & Oceania",
+      "category": "lighting",
+      "input_language": "en",
+      "counts_as_buyer": "Australian hydroponics wholesalers and distributors, horticultural supply companies, commercial growers that buy in volume",
+      "false_buyers": [
+        "Australian light assemblers (competitors)",
+        "eBay or Amazon.com.au listings",
+        "Single hobby shops with no wholesale",
+        "Research institutes"
+      ],
+      "watch_for": "Hydroponics distributors are the main channel."
+    },
+    {
+      "id": "BF099",
+      "input": {
+        "product": "children's bicycles",
+        "country": "Japan",
+        "seller": "A factory in China that makes children's bicycles for export"
+      },
+      "country_en": "Japan",
+      "region": "East Asia & Oceania",
+      "category": "toys",
+      "input_language": "en",
+      "counts_as_buyer": "Japanese bicycle importers and wholesalers, retail chains and home centres with central buying, toy distributors",
+      "false_buyers": [
+        "Japanese bicycle makers (competitors)",
+        "Rakuten, Yahoo Shopping or Mercari listings",
+        "Bicycle repair shops",
+        "Safety standard bodies"
+      ],
+      "watch_for": "Home centre chains count as buyers; marketplaces never do."
+    },
+    {
+      "id": "BF100",
+      "input": {
+        "product": "瑜伽垫",
+        "country": "韩国",
+        "seller": "A factory in China that makes yoga mats for export"
+      },
+      "country_en": "South Korea",
+      "region": "East Asia & Oceania",
+      "category": "sports",
+      "input_language": "zh",
+      "counts_as_buyer": "Korean fitness equipment importers and distributors, sportswear brands that source mats under their own label, gym chains with central buying",
+      "false_buyers": [
+        "Korean mat makers (competitors)",
+        "Coupang listings",
+        "Single yoga studios",
+        "Fitness influencer pages"
+      ],
+      "watch_for": "Product and country typed in Chinese. A brand that has mats made under its own label is a buyer."
     }
   ]
 }

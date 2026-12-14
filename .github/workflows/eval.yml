@@ -1,0 +1,67 @@
+name: live evaluation
+
+# Runs real searches from eval/cases.json and keeps the results as a downloadable artifact.
+# Needs the repository secret DEEPSEEK_API_KEY (Settings > Secrets and variables > Actions).
+# Each case costs about US$0.01 on DeepSeek, so the whole 100-case set is about US$1.
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Run only the first N cases (empty = all 100)"
+        required: false
+        default: "10"
+      ids:
+        description: "Or run only these case ids, separated by spaces (e.g. BF001 BF084)"
+        required: false
+        default: ""
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Check the case file and the offline benchmark first (no key needed)
+        run: |
+          python eval/run_eval.py --check
+          python eval/offline_eval.py
+      - name: Run the searches
+        env:
+          BUYER_FINDER_PROVIDER: deepseek
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: |
+          if [ -z "$DEEPSEEK_API_KEY" ]; then
+            echo "DEEPSEEK_API_KEY is not set: add it under Settings > Secrets and variables > Actions" >&2
+            exit 1
+          fi
+          ARGS="--out eval/runs/latest"
+          if [ -n "${{ inputs.ids }}" ]; then ARGS="$ARGS --ids ${{ inputs.ids }}"; fi
+          if [ -n "${{ inputs.limit }}" ] && [ -z "${{ inputs.ids }}" ]; then ARGS="$ARGS --limit ${{ inputs.limit }}"; fi
+          python eval/run_eval.py $ARGS
+      - name: Summary
+        if: always()
+        run: |
+          if [ -f eval/runs/latest/summary.json ]; then
+            python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          s = json.load(open("eval/runs/latest/summary.json"))
+          t = s.get("total", {})
+          print("## Live evaluation\n")
+          print(f"Provider: {s.get('provider')} / {s.get('model')}\n")
+          print("| Cases run | Failed | Companies | Fully verified | Website confirmed | Quotes checked | Cost (USD) |")
+          print("|---|---|---|---|---|---|---|")
+          print(f"| {t.get('cases_run')} | {t.get('cases_failed')} | {t.get('companies')} | {t.get('fully_verified')} | "
+                f"{t.get('website_confirmed')} | {t.get('quotes_checked')} | {round(t.get('cost_usd', 0), 3)} |")
+          print("\nDownload the artifact `eval-results` for the per-case JSON and labels.csv to label by hand.")
+          PY
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results
+          path: eval/runs/latest
+          if-no-files-found: ignore

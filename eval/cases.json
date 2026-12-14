@@ -1,0 +1,1954 @@
+{
+  "name": "Buyer Finder evaluation set",
+  "version": "2026-12-14",
+  "about": "Each case is one search a user could type. Run them with eval/run_eval.py, then label every company by hand with one of the labels below, using the case's counts_as_buyer and false_buyers. The automatic metrics (fully verified, website confirmed, quotes checked) come from the app's own checks; the hand labels show how many of those are real buyers. Version 2026-12-14 adds Africa, South Asia, East Asia and Oceania (BF084 to BF100) so every region the app is marketed for is covered.",
+  "labels": {
+    "buyer": "Importer, distributor, wholesaler, retail chain or brand owner in the target country that buys this product (or has it made) in bulk for resale",
+    "end_user": "Buys this product for its own use (a factory, farm, hotel, restaurant). Counts as a buyer only when the case says so (for example a component or packaging that goes into what they make)",
+    "manufacturer": "Makes the same product itself: a competitor, not a buyer. A company that makes something else out of this product (a garment maker buying fabric) is a buyer, not a manufacturer",
+    "platform": "Marketplace or online shop page (Alibaba, Amazon, MercadoLibre, Shopee, noon) instead of a company",
+    "directory": "Directory, yellow pages, trade data site, trade fair or association page instead of a company",
+    "service": "Installer, consultant, agency, logistics or sourcing company: does not buy the product",
+    "wrong_country": "The company, or the website it was linked to, is in another country",
+    "not_found": "The company or its page cannot be found or does not mention this kind of product",
+    "unclear": "Cannot tell from the page; say why in the notes"
+  },
+  "always_false_buyers": [
+    "B2B marketplaces and online marketplaces (Alibaba, Made-in-China, Amazon, MercadoLibre, Shopee, noon)",
+    "Directories, yellow pages and company data sites (Kompass, Europages, Empresite, Volza, ImportYeti)",
+    "Trade associations, chambers of commerce, trade fairs, government pages, news and blogs",
+    "Job sites and social media pages used as the company",
+    "Freight forwarders, sourcing agents and consultants",
+    "Companies outside the target country, including namesakes found by guessing a website"
+  ],
+  "cases": [
+    {
+      "id": "BF001",
+      "input": {
+        "product": "stainless steel kitchen hardware",
+        "country": "Spain",
+        "seller": "A factory in China that makes stainless steel kitchen hardware for export"
+      },
+      "country_en": "Spain",
+      "region": "Europe",
+      "category": "hardware",
+      "input_language": "en",
+      "counts_as_buyer": "Spanish importers, distributors and wholesalers of furniture and kitchen fittings (hinges, handles, drawer slides, rails); kitchen and furniture hardware retail chains that buy in bulk",
+      "false_buyers": [
+        "A local factory that makes the same product (a competitor), even if its site also says it distributes (e.g. a page that says \"diseña y fabrica tiradores\")",
+        "A guessed website that belongs to a company with the same name in another country",
+        "Directory pages (Construying, Empresite, Kompass) used as the company's website"
+      ],
+      "watch_for": "The baseline case used in rounds 1 to 7. A company that has the product made for it under its own brand is a buyer, not a manufacturer (\"mandamos a fabricar\").",
+      "known_false_buyers": [
+        {
+          "name": "Herrajes Ferramol",
+          "label": "manufacturer",
+          "why": "Homepage: \"FERRAMOL, desde 1979, diseña y fabrica tiradores y pomos\""
+        },
+        {
+          "name": "Fajota Iberica SL",
+          "label": "wrong_country",
+          "why": "Guessed site fajota.com is a Portuguese manufacturer in Águeda (+351, postal code 3754-909)"
+        }
+      ]
+    },
+    {
+      "id": "BF002",
+      "input": {
+        "product": "不锈钢厨房五金",
+        "country": "西班牙",
+        "seller": "A factory in China that makes stainless steel kitchen hardware for export"
+      },
+      "country_en": "Spain",
+      "region": "Europe",
+      "category": "hardware",
+      "input_language": "zh",
+      "counts_as_buyer": "Same as the English baseline case: Spanish importers, distributors and wholesalers of kitchen and furniture fittings",
+      "false_buyers": [
+        "A local factory that makes the same product (a competitor), even if its site also says it distributes",
+        "Chinese-language pages or Chinese suppliers (the search must run in English and find Spanish companies)"
+      ],
+      "watch_for": "Product typed in Chinese, country typed in Chinese. Checks translation: results should look like the English baseline case."
+    },
+    {
+      "id": "BF003",
+      "input": {
+        "product": "furniture drawer slides",
+        "country": "Poland",
+        "seller": "A factory in China that makes furniture drawer slides for export"
+      },
+      "country_en": "Poland",
+      "region": "Europe",
+      "category": "hardware",
+      "input_language": "en",
+      "counts_as_buyer": "Polish distributors of furniture fittings that supply furniture factories and joiners; wholesalers of cabinet hardware",
+      "false_buyers": [
+        "A local factory that makes the same product (a competitor), even if its site also says it distributes",
+        "Large furniture makers' own purchasing pages that are not trade buyers of slides (unless they import components in bulk)",
+        "Local branches of German or Austrian fitting brands (they sell their own factory's products)"
+      ],
+      "watch_for": "Poland is a big furniture producer: furniture factories that import components can count as end users who buy in bulk."
+    },
+    {
+      "id": "BF004",
+      "input": {
+        "product": "door handles and locks",
+        "country": "Saudi Arabia",
+        "seller": "A factory in China that makes door handles and locks for export"
+      },
+      "country_en": "Saudi Arabia",
+      "region": "Middle East",
+      "category": "hardware",
+      "input_language": "en",
+      "counts_as_buyer": "Saudi building materials traders, door hardware importers and distributors, contractors' suppliers",
+      "false_buyers": [
+        "Door factories (they make doors; count only if the page shows they also import handles and locks for resale)",
+        "Pages on Saudi B2B portals or yellow pages",
+        "Companies in the UAE that only list Saudi Arabia as an export market"
+      ],
+      "watch_for": "Many Saudi traders sell through Arabic-only pages; the country check cannot read Arabic, so judge by address and phone (+966)."
+    },
+    {
+      "id": "BF005",
+      "input": {
+        "product": "cabinet hinges",
+        "country": "Canada",
+        "seller": "A factory in China that makes cabinet hinges for export"
+      },
+      "country_en": "Canada",
+      "region": "North America",
+      "category": "hardware",
+      "input_language": "en",
+      "counts_as_buyer": "Canadian distributors of cabinet and woodworking hardware, kitchen cabinet supply wholesalers",
+      "false_buyers": [
+        "A local factory that makes the same product (a competitor), even if its site also says it distributes",
+        "US distributors that only ship to Canada (count only with a Canadian branch or address)",
+        "Big box retail product pages (Home Depot, Rona) used as evidence of a trade buyer"
+      ],
+      "watch_for": "Bilingual (English and French) pages are normal in Canada and are not a country mismatch."
+    },
+    {
+      "id": "BF006",
+      "input": {
+        "product": "CNC lathes",
+        "country": "Mexico",
+        "seller": "A factory in China that makes CNC lathes for export"
+      },
+      "country_en": "Mexico",
+      "region": "Latin America",
+      "category": "machinery",
+      "input_language": "en",
+      "counts_as_buyer": "Mexican machine tool dealers and importers, distributors that sell and service CNC machines",
+      "false_buyers": [
+        "Machine shops that only use lathes (end users), unless they buy for resale",
+        "Local offices of Japanese, German or Taiwanese machine builders (they sell their own brand only)",
+        "Used machinery listings and auction sites"
+      ],
+      "watch_for": "A dealer that represents one foreign brand exclusively may not take a second brand: still a buyer, note it."
+    },
+    {
+      "id": "BF007",
+      "input": {
+        "product": "injection molding machines",
+        "country": "Vietnam",
+        "seller": "A factory in China that makes injection molding machines for export"
+      },
+      "country_en": "Vietnam",
+      "region": "Southeast Asia",
+      "category": "machinery",
+      "input_language": "en",
+      "counts_as_buyer": "Vietnamese machinery importers and trading companies that sell plastic processing equipment",
+      "false_buyers": [
+        "Plastic product factories (end users)",
+        "Vietnamese subsidiaries of Chinese machine makers (competitors)",
+        "Trade fair pages (Plastics & Rubber Vietnam) listing exhibitors"
+      ],
+      "watch_for": "Many importers here are Chinese machine brands' own branches: check whether the page sells only one brand."
+    },
+    {
+      "id": "BF008",
+      "input": {
+        "product": "form fill seal packaging machines",
+        "country": "Brazil",
+        "seller": "A factory in China that makes form fill seal packaging machines for export"
+      },
+      "country_en": "Brazil",
+      "region": "Latin America",
+      "category": "machinery",
+      "input_language": "en",
+      "counts_as_buyer": "Brazilian distributors and representatives of packaging machinery, importers that resell and service machines",
+      "false_buyers": [
+        "A local factory that makes the same product (a competitor), even if its site also says it distributes",
+        "Food companies that would buy one machine for their own line (end users)",
+        "Mercado Livre listings"
+      ],
+      "watch_for": "Portuguese pages; Brazil has many local packaging machine builders, so read the page for \"fabricamos\"."
+    },
+    {
+      "id": "BF009",
+      "input": {
+        "product": "agricultural water pumps",
+        "country": "Egypt",
+        "seller": "A factory in China that makes agricultural water pumps for export"
+      },
+      "country_en": "Egypt",
+      "region": "Middle East",
+      "category": "machinery",
+      "input_language": "en",
+      "counts_as_buyer": "Egyptian importers and distributors of pumps and irrigation equipment, agricultural supply wholesalers",
+      "false_buyers": [
+        "Farms and irrigation projects (end users)",
+        "Government tenders and ministry pages",
+        "Local pump assemblers that present themselves as manufacturers"
+      ],
+      "watch_for": "Pages may be Arabic only: judge by address and +20 phone numbers."
+    },
+    {
+      "id": "BF010",
+      "input": {
+        "product": "mini excavators",
+        "country": "Chile",
+        "seller": "A factory in China that makes mini excavators for export"
+      },
+      "country_en": "Chile",
+      "region": "Latin America",
+      "category": "machinery",
+      "input_language": "en",
+      "counts_as_buyer": "Chilean construction equipment dealers and importers, rental companies that buy fleets",
+      "false_buyers": [
+        "Construction companies that only use machines (end users)",
+        "Used machinery marketplaces and classifieds",
+        "Official dealers of a single global brand that cannot add a Chinese brand (still a buyer, but note it)"
+      ],
+      "watch_for": "Rental companies buy in bulk and count as buyers."
+    },
+    {
+      "id": "BF011",
+      "input": {
+        "product": "edge banding machines",
+        "country": "Romania",
+        "seller": "A factory in China that makes edge banding machines for export"
+      },
+      "country_en": "Romania",
+      "region": "Europe",
+      "category": "machinery",
+      "input_language": "en",
+      "counts_as_buyer": "Romanian distributors of woodworking machinery and tools for furniture makers",
+      "false_buyers": [
+        "A local factory that makes the same product (a competitor), even if its site also says it distributes",
+        "Furniture factories that only use the machines",
+        "Romanian branches of Italian or German machine makers"
+      ],
+      "watch_for": "Many Romanian woodworking machine sellers also sell used machines: still buyers if they import new ones."
+    },
+    {
+      "id": "BF012",
+      "input": {
+        "product": "commercial meat grinders",
+        "country": "United Arab Emirates",
+        "seller": "A factory in China that makes commercial meat grinders for export"
+      },
+      "country_en": "United Arab Emirates",
+      "region": "Middle East",
+      "category": "machinery",
+      "input_language": "en",
+      "counts_as_buyer": "UAE importers and distributors of commercial kitchen and food processing equipment, hotel and restaurant supply companies",
+      "false_buyers": [
+        "Restaurants and hotels (end users)",
+        "Free zone trading shells with no sign of the product",
+        "Pages on noon.com or other marketplaces"
+      ],
+      "watch_for": "Dubai companies often cover the whole Gulf: a UAE company serving GCC counts for the UAE."
+    },
+    {
+      "id": "BF013",
+      "input": {
+        "product": "air compressors",
+        "country": "Indonesia",
+        "seller": "A factory in China that makes air compressors for export"
+      },
+      "country_en": "Indonesia",
+      "region": "Southeast Asia",
+      "category": "machinery",
+      "input_language": "en",
+      "counts_as_buyer": "Indonesian distributors and importers of compressors and industrial equipment, technical supply wholesalers",
+      "false_buyers": [
+        "Factories that use compressors (end users)",
+        "Tokopedia, Shopee or Bukalapak listings",
+        "Indonesian branches of compressor brands (they sell their own brand)"
+      ],
+      "watch_for": "Company names start with \"PT\"; the legal form must not stop the website match."
+    },
+    {
+      "id": "BF014",
+      "input": {
+        "product": "fiber laser cutting machines",
+        "country": "Turkey",
+        "seller": "A factory in China that makes fiber laser cutting machines for export"
+      },
+      "country_en": "Turkey",
+      "region": "Middle East",
+      "category": "machinery",
+      "input_language": "en",
+      "counts_as_buyer": "Turkish machinery importers and dealers that sell sheet metal machines",
+      "false_buyers": [
+        "A local factory that makes the same product (a competitor), even if its site also says it distributes: Turkey has many laser and press brake makers",
+        "Sheet metal job shops (end users)",
+        "Turkish exporters that sell Turkish machines abroad"
+      ],
+      "watch_for": "High risk of competitors: Turkish pages saying \"üretiyoruz\" (we produce) mean a manufacturer, and the current check does not read Turkish."
+    },
+    {
+      "id": "BF015",
+      "input": {
+        "product": "electric forklifts",
+        "country": "Peru",
+        "seller": "A factory in China that makes electric forklifts for export"
+      },
+      "country_en": "Peru",
+      "region": "Latin America",
+      "category": "machinery",
+      "input_language": "en",
+      "counts_as_buyer": "Peruvian dealers and importers of material handling equipment, forklift rental and service companies",
+      "false_buyers": [
+        "Warehouses and logistics companies that use forklifts (end users)",
+        "Classified ads and used equipment sites",
+        "Regional distributors based in Chile or Colombia without a Peruvian office"
+      ],
+      "watch_for": "Peruvian domains end in .pe or .com.pe: both are local."
+    },
+    {
+      "id": "BF016",
+      "input": {
+        "product": "office chairs",
+        "country": "Germany",
+        "seller": "A factory in China that makes office chairs for export"
+      },
+      "country_en": "Germany",
+      "region": "Europe",
+      "category": "home",
+      "input_language": "en",
+      "counts_as_buyer": "German office furniture wholesalers and importers, dealers that furnish offices, online office furniture retailers that buy in bulk",
+      "false_buyers": [
+        "A local factory that makes the same product (a competitor), even if its site also says it distributes (German pages saying \"wir fertigen\" or \"eigene Produktion\")",
+        "Office furniture dealers that only resell one German maker's range",
+        "Interior design studios (end users or service)"
+      ],
+      "watch_for": "German distributor pages often say \"Vertriebspartner führender Hersteller\": that is a distributor, not a manufacturer."
+    },
+    {
+      "id": "BF017",
+      "input": {
+        "product": "bamboo bathroom accessories",
+        "country": "Netherlands",
+        "seller": "A factory in China that makes bamboo bathroom accessories for export"
+      },
+      "country_en": "Netherlands",
+      "region": "Europe",
+      "category": "home",
+      "input_language": "en",
+      "counts_as_buyer": "Dutch importers and wholesalers of home and bathroom accessories, retail chains and webshops that buy in volume",
+      "false_buyers": [
+        "Bol.com or Amazon product listings",
+        "Design studios that only make their own bamboo products locally",
+        "Dropshipping stores with no stock"
+      ],
+      "watch_for": "Dutch pages are not language-checked; judge by address and +31 phone numbers."
+    },
+    {
+      "id": "BF018",
+      "input": {
+        "product": "outdoor rattan furniture",
+        "country": "France",
+        "seller": "A factory in China that makes outdoor rattan furniture for export"
+      },
+      "country_en": "France",
+      "region": "Europe",
+      "category": "home",
+      "input_language": "en",
+      "counts_as_buyer": "French importers and wholesalers of garden furniture, garden centre chains, furniture retail chains",
+      "false_buyers": [
+        "A local factory that makes the same product (a competitor), even if its site also says it distributes (\"nous fabriquons\")",
+        "Marketplaces (Cdiscount, ManoMano, Amazon)",
+        "Pages of French brands that are only the brand of a foreign factory with no French company"
+      ],
+      "watch_for": "Many French garden brands design in France and have furniture made in Asia: A company that has the product made for it under its own brand is a buyer, not a manufacturer (\"faisons fabriquer\")."
+    },
+    {
+      "id": "BF019",
+      "input": {
+        "product": "LED ceiling lights",
+        "country": "Italy",
+        "seller": "A factory in China that makes LED ceiling lights for export"
+      },
+      "country_en": "Italy",
+      "region": "Europe",
+      "category": "home",
+      "input_language": "en",
+      "counts_as_buyer": "Italian lighting distributors and wholesalers, electrical material wholesalers, lighting retail chains",
+      "false_buyers": [
+        "A local factory that makes the same product (a competitor), even if its site also says it distributes (Italy has many lighting brands that make their own lights)",
+        "Lighting designers and architects",
+        "Electrical installers (end users)"
+      ],
+      "watch_for": "Italian lighting brands often produce in their own factory: \"produciamo\" or \"nostro stabilimento\" means manufacturer."
+    },
+    {
+      "id": "BF020",
+      "input": {
+        "product": "plastic kitchen storage containers",
+        "country": "United Kingdom",
+        "seller": "A factory in China that makes plastic kitchen storage containers for export"
+      },
+      "country_en": "United Kingdom",
+      "region": "Europe",
+      "category": "home",
+      "input_language": "en",
+      "counts_as_buyer": "UK housewares importers and wholesalers, discount retail chains, cash and carry wholesalers",
+      "false_buyers": [
+        "A local factory that makes the same product (a competitor), even if its site also says it distributes",
+        "Amazon UK or eBay listings",
+        "Packaging companies that sell food packaging, not household storage"
+      ],
+      "watch_for": "Do not confuse household storage with food packaging suppliers."
+    },
+    {
+      "id": "BF021",
+      "input": {
+        "product": "ceramic dinnerware",
+        "country": "United States",
+        "seller": "A factory in China that makes ceramic dinnerware for export"
+      },
+      "country_en": "United States",
+      "region": "North America",
+      "category": "home",
+      "input_language": "en",
+      "counts_as_buyer": "US importers and wholesalers of tableware, restaurant supply distributors, home goods retail chains that import",
+      "false_buyers": [
+        "US pottery studios and ceramic makers",
+        "Etsy, Amazon or Wayfair listings",
+        "Customs data sites (ImportYeti, Panjiva) used as the company's own page"
+      ],
+      "watch_for": "Trade data pages are a good lead source, but the company still needs its own website to count as confirmed."
+    },
+    {
+      "id": "BF022",
+      "input": {
+        "product": "rolled foam mattresses",
+        "country": "Philippines",
+        "seller": "A factory in China that makes rolled foam mattresses for export"
+      },
+      "country_en": "Philippines",
+      "region": "Southeast Asia",
+      "category": "home",
+      "input_language": "en",
+      "counts_as_buyer": "Philippine furniture and bedding importers, department store chains, hotel supply companies",
+      "false_buyers": [
+        "A local factory that makes the same product (a competitor), even if its site also says it distributes (local foam and mattress makers)",
+        "Lazada or Shopee listings",
+        "Hotels (end users)"
+      ],
+      "watch_for": "Hotel supply companies that resell count as buyers; a single hotel does not."
+    },
+    {
+      "id": "BF023",
+      "input": {
+        "product": "artificial plants",
+        "country": "Sweden",
+        "seller": "A factory in China that makes artificial plants for export"
+      },
+      "country_en": "Sweden",
+      "region": "Europe",
+      "category": "home",
+      "input_language": "en",
+      "counts_as_buyer": "Swedish importers and wholesalers of home decor, interior decoration chains, florist wholesalers",
+      "false_buyers": [
+        "Florists that only sell fresh flowers",
+        "Interior design studios",
+        "Marketplace listings"
+      ],
+      "watch_for": "Swedish pages are not language-checked; judge by address and +46 phone numbers."
+    },
+    {
+      "id": "BF024",
+      "input": {
+        "product": "shower heads and bathroom faucets",
+        "country": "Qatar",
+        "seller": "A factory in China that makes shower heads and bathroom faucets for export"
+      },
+      "country_en": "Qatar",
+      "region": "Middle East",
+      "category": "home",
+      "input_language": "en",
+      "counts_as_buyer": "Qatari sanitary ware traders and importers, building materials suppliers, bathroom showrooms that import",
+      "false_buyers": [
+        "Plumbing contractors (end users or service)",
+        "UAE companies that list Qatar only as a market",
+        "Local branches of European faucet brands"
+      ],
+      "watch_for": "Qatar is small: a Doha company with a showroom and a trading licence counts even if it also does projects."
+    },
+    {
+      "id": "BF025",
+      "input": {
+        "product": "roller blinds",
+        "country": "Kuwait",
+        "seller": "A factory in China that makes roller blinds for export"
+      },
+      "country_en": "Kuwait",
+      "region": "Middle East",
+      "category": "home",
+      "input_language": "en",
+      "counts_as_buyer": "Kuwaiti curtain and blinds traders, interior fit-out suppliers that import fabric and blinds",
+      "false_buyers": [
+        "Installers that only measure and fit (service)",
+        "Local blinds workshops that assemble their own blinds from imported fabric (they buy fabric, so count only for fabric, not finished blinds)",
+        "Classified ads"
+      ],
+      "watch_for": "Workshops that assemble locally are buyers of components, not of finished blinds: note which."
+    },
+    {
+      "id": "BF026",
+      "input": {
+        "product": "cotton denim fabric",
+        "country": "Turkey",
+        "seller": "A factory in China that makes cotton denim fabric for export"
+      },
+      "country_en": "Turkey",
+      "region": "Middle East",
+      "category": "textiles",
+      "input_language": "en",
+      "counts_as_buyer": "Turkish garment makers and jeans brands that buy fabric, fabric traders and converters",
+      "false_buyers": [
+        "Turkish denim mills (competitors: Turkey is a major denim producer)",
+        "Textile trade fair pages",
+        "Fabric agents that only represent Turkish mills for export"
+      ],
+      "watch_for": "Garment factories make clothes, not fabric: they are buyers of fabric even though they are \"manufacturers\"."
+    },
+    {
+      "id": "BF027",
+      "input": {
+        "product": "polyester workwear uniforms",
+        "country": "Belgium",
+        "seller": "A factory in China that makes polyester workwear uniforms for export"
+      },
+      "country_en": "Belgium",
+      "region": "Europe",
+      "category": "textiles",
+      "input_language": "en",
+      "counts_as_buyer": "Belgian workwear distributors and wholesalers, uniform rental and laundry companies, safety equipment suppliers",
+      "false_buyers": [
+        "A local factory that makes the same product (a competitor), even if its site also says it distributes",
+        "Companies that only print logos on garments they buy locally (count only if they import blanks)",
+        "Government tenders"
+      ],
+      "watch_for": "Belgian pages are in Dutch or French; Dutch is not language-checked."
+    },
+    {
+      "id": "BF028",
+      "input": {
+        "product": "bath towels",
+        "country": "United States",
+        "seller": "A factory in China that makes bath towels for export"
+      },
+      "country_en": "United States",
+      "region": "North America",
+      "category": "textiles",
+      "input_language": "en",
+      "counts_as_buyer": "US importers of home textiles, hotel and hospitality linen suppliers, retail chains that import directly",
+      "false_buyers": [
+        "Hotels (end users)",
+        "Amazon, Walmart Marketplace or Etsy sellers with no company site",
+        "US towel brands that make towels in their own US mill"
+      ],
+      "watch_for": "Hospitality linen suppliers buy in large volume and count as buyers."
+    },
+    {
+      "id": "BF029",
+      "input": {
+        "product": "knitted sweaters private label",
+        "country": "Italy",
+        "seller": "A factory in China that makes knitted sweaters private label for export"
+      },
+      "country_en": "Italy",
+      "region": "Europe",
+      "category": "textiles",
+      "input_language": "en",
+      "counts_as_buyer": "Italian fashion brands and retailers that source knitwear, apparel importers and wholesalers",
+      "false_buyers": [
+        "Italian knitwear factories (maglifici) that make their own sweaters",
+        "Fashion schools and design agencies",
+        "Marketplaces (Zalando, Yoox) listings"
+      ],
+      "watch_for": "A company that has the product made for it under its own brand is a buyer, not a manufacturer. Italian brands that say \"facciamo produrre\" are buyers."
+    },
+    {
+      "id": "BF030",
+      "input": {
+        "product": "crepe fabric for abayas",
+        "country": "Saudi Arabia",
+        "seller": "A factory in China that makes crepe fabric for abayas for export"
+      },
+      "country_en": "Saudi Arabia",
+      "region": "Middle East",
+      "category": "textiles",
+      "input_language": "en",
+      "counts_as_buyer": "Saudi fabric traders and wholesalers, abaya brands and workshops that buy fabric in bulk",
+      "false_buyers": [
+        "Abaya online shops that buy finished abayas locally",
+        "Companies in Dubai that list Saudi Arabia only as a market",
+        "Social media shop pages"
+      ],
+      "watch_for": "Abaya workshops make garments but buy fabric: they are buyers of fabric."
+    },
+    {
+      "id": "BF031",
+      "input": {
+        "product": "children's clothing",
+        "country": "Chile",
+        "seller": "A factory in China that makes children's clothing for export"
+      },
+      "country_en": "Chile",
+      "region": "Latin America",
+      "category": "textiles",
+      "input_language": "en",
+      "counts_as_buyer": "Chilean apparel importers and wholesalers, department store chains, children's clothing retail chains",
+      "false_buyers": [
+        "Local children's clothing makers",
+        "MercadoLibre and Falabella marketplace sellers with no company page",
+        "Chilean companies that only export"
+      ],
+      "watch_for": "Chilean retail chains import directly from Asia and count as buyers."
+    },
+    {
+      "id": "BF032",
+      "input": {
+        "product": "spunbond nonwoven fabric",
+        "country": "Mexico",
+        "seller": "A factory in China that makes spunbond nonwoven fabric for export"
+      },
+      "country_en": "Mexico",
+      "region": "Latin America",
+      "category": "textiles",
+      "input_language": "en",
+      "counts_as_buyer": "Mexican converters that make masks, medical gowns, agricultural covers or bags from nonwoven rolls; nonwoven distributors",
+      "false_buyers": [
+        "Mexican nonwoven mills (competitors)",
+        "Hospitals and farms (end users of finished products)",
+        "US distributors that only ship to Mexico"
+      ],
+      "watch_for": "Converters are \"manufacturers\" of finished goods but buyers of rolls."
+    },
+    {
+      "id": "BF033",
+      "input": {
+        "product": "activewear leggings",
+        "country": "Canada",
+        "seller": "A factory in China that makes activewear leggings for export"
+      },
+      "country_en": "Canada",
+      "region": "North America",
+      "category": "textiles",
+      "input_language": "en",
+      "counts_as_buyer": "Canadian activewear brands that source from factories, sporting goods retail chains, apparel importers",
+      "false_buyers": [
+        "Gyms and studios (end users)",
+        "Brands that make everything in their own Canadian factory",
+        "Shopify stores that dropship"
+      ],
+      "watch_for": "A company that has the product made for it under its own brand is a buyer, not a manufacturer."
+    },
+    {
+      "id": "BF034",
+      "input": {
+        "product": "curtain fabric",
+        "country": "United Arab Emirates",
+        "seller": "A factory in China that makes curtain fabric for export"
+      },
+      "country_en": "United Arab Emirates",
+      "region": "Middle East",
+      "category": "textiles",
+      "input_language": "en",
+      "counts_as_buyer": "UAE fabric traders and wholesalers, curtain and upholstery suppliers, interior fit-out companies that import fabric",
+      "false_buyers": [
+        "Curtain installers that buy locally (service)",
+        "Pages on Dubai yellow pages or business directories",
+        "Indian or Turkish mills with a Dubai sales office (competitors)"
+      ],
+      "watch_for": "Many Dubai textile traders are branches of foreign mills: check whether they sell only their own production."
+    },
+    {
+      "id": "BF035",
+      "input": {
+        "product": "nonwoven geotextiles",
+        "country": "Colombia",
+        "seller": "A factory in China that makes nonwoven geotextiles for export"
+      },
+      "country_en": "Colombia",
+      "region": "Latin America",
+      "category": "textiles",
+      "input_language": "en",
+      "counts_as_buyer": "Colombian distributors of construction and civil engineering materials, geosynthetics suppliers",
+      "false_buyers": [
+        "A local factory that makes the same product (a competitor), even if its site also says it distributes",
+        "Construction companies and public works projects (end users)",
+        "Government tender pages"
+      ],
+      "watch_for": "Geosynthetics distributors often also install: still buyers if they supply the material."
+    },
+    {
+      "id": "BF036",
+      "input": {
+        "product": "aluminium electrolytic capacitors",
+        "country": "Germany",
+        "seller": "A factory in China that makes aluminium electrolytic capacitors for export"
+      },
+      "country_en": "Germany",
+      "region": "Europe",
+      "category": "electronics",
+      "input_language": "en",
+      "counts_as_buyer": "German electronic component distributors, EMS and contract manufacturers that buy components in volume",
+      "false_buyers": [
+        "A local factory that makes the same product (a competitor), even if its site also says it distributes (component makers)",
+        "Catalogue sites of global distributors (Mouser, Digi-Key) used as a German company",
+        "Engineering service companies that only design"
+      ],
+      "watch_for": "EMS companies manufacture boards but buy components: they are buyers. The maker check may flag them; judge by what they make."
+    },
+    {
+      "id": "BF037",
+      "input": {
+        "product": "printed circuit boards",
+        "country": "United States",
+        "seller": "A factory in China that makes printed circuit boards for export"
+      },
+      "country_en": "United States",
+      "region": "North America",
+      "category": "electronics",
+      "input_language": "en",
+      "counts_as_buyer": "US electronics companies and EMS providers that buy bare PCBs, PCB brokers and sourcing distributors",
+      "false_buyers": [
+        "US PCB fabricators (competitors)",
+        "PCB design services",
+        "Online quote platforms that are Chinese factories with a US page"
+      ],
+      "watch_for": "Many \"US\" PCB websites are Chinese factories: check the address and phone, not just the .com domain."
+    },
+    {
+      "id": "BF038",
+      "input": {
+        "product": "18650 lithium battery cells",
+        "country": "Czech Republic",
+        "seller": "A factory in China that makes 18650 lithium battery cells for export"
+      },
+      "country_en": "Czech Republic",
+      "region": "Europe",
+      "category": "electronics",
+      "input_language": "en",
+      "counts_as_buyer": "Czech battery pack assemblers, e-bike and power tool makers that buy cells, battery distributors",
+      "false_buyers": [
+        "Battery recycling companies",
+        "Retail shops selling single batteries to consumers",
+        "Global cell makers' European offices"
+      ],
+      "watch_for": "Pack assemblers manufacture packs but buy cells: they are buyers. Czech pages are not language-checked."
+    },
+    {
+      "id": "BF039",
+      "input": {
+        "product": "wire harnesses and connectors",
+        "country": "Mexico",
+        "seller": "A factory in China that makes wire harnesses and connectors for export"
+      },
+      "country_en": "Mexico",
+      "region": "Latin America",
+      "category": "electronics",
+      "input_language": "en",
+      "counts_as_buyer": "Mexican automotive and appliance plants (maquiladoras) that buy harnesses, electronic component distributors",
+      "false_buyers": [
+        "Harness makers in Mexico (competitors, many are large)",
+        "US companies with no Mexican plant",
+        "Industrial park directory pages"
+      ],
+      "watch_for": "Maquiladora pages are often in English with US addresses: count only if the plant is in Mexico."
+    },
+    {
+      "id": "BF040",
+      "input": {
+        "product": "LED driver power supplies",
+        "country": "Poland",
+        "seller": "A factory in China that makes LED driver power supplies for export"
+      },
+      "country_en": "Poland",
+      "region": "Europe",
+      "category": "electronics",
+      "input_language": "en",
+      "counts_as_buyer": "Polish lighting manufacturers that buy drivers, electronic component and lighting distributors",
+      "false_buyers": [
+        "Polish driver makers (competitors)",
+        "Electrical installers (end users)",
+        "Allegro listings"
+      ],
+      "watch_for": "Lighting manufacturers buy drivers as components: they are buyers."
+    },
+    {
+      "id": "BF041",
+      "input": {
+        "product": "chip resistors",
+        "country": "Malaysia",
+        "seller": "A factory in China that makes chip resistors for export"
+      },
+      "country_en": "Malaysia",
+      "region": "Southeast Asia",
+      "category": "electronics",
+      "input_language": "en",
+      "counts_as_buyer": "Malaysian electronic component distributors, EMS factories in Penang and Johor that buy components",
+      "false_buyers": [
+        "Resistor makers' Malaysian plants (competitors)",
+        "Singapore distributors without a Malaysian office",
+        "Lazada or Shopee listings"
+      ],
+      "watch_for": "Penang has many multinational plants: their purchasing is often global, so note when a local buyer is unlikely."
+    },
+    {
+      "id": "BF042",
+      "input": {
+        "product": "small DC motors",
+        "country": "Italy",
+        "seller": "A factory in China that makes small DC motors for export"
+      },
+      "country_en": "Italy",
+      "region": "Europe",
+      "category": "electronics",
+      "input_language": "en",
+      "counts_as_buyer": "Italian makers of appliances, pumps, toys and automation equipment that buy motors; motion control distributors",
+      "false_buyers": [
+        "Italian motor makers (competitors)",
+        "Repair shops",
+        "Engineering consultancies"
+      ],
+      "watch_for": "Appliance makers are manufacturers of appliances but buyers of motors."
+    },
+    {
+      "id": "BF043",
+      "input": {
+        "product": "solar inverters",
+        "country": "Thailand",
+        "seller": "A factory in China that makes solar inverters for export"
+      },
+      "country_en": "Thailand",
+      "region": "Southeast Asia",
+      "category": "electronics",
+      "input_language": "en",
+      "counts_as_buyer": "Thai solar distributors, EPC installers that buy in volume, electrical equipment wholesalers",
+      "false_buyers": [
+        "Single home installation companies with no stock",
+        "Inverter brands' Thai offices (competitors)",
+        "Government energy agency pages"
+      ],
+      "watch_for": "Large EPC companies buy in bulk and count as buyers."
+    },
+    {
+      "id": "BF044",
+      "input": {
+        "product": "USB charging cables",
+        "country": "Singapore",
+        "seller": "A factory in China that makes USB charging cables for export"
+      },
+      "country_en": "Singapore",
+      "region": "Southeast Asia",
+      "category": "electronics",
+      "input_language": "en",
+      "counts_as_buyer": "Singapore distributors of mobile accessories, electronics retail chains, regional distributors that cover Southeast Asia from Singapore",
+      "false_buyers": [
+        "Single phone repair shops",
+        "Lazada or Shopee listings",
+        "Brand offices of global accessory brands"
+      ],
+      "watch_for": "A Singapore company that distributes across Southeast Asia counts for Singapore."
+    },
+    {
+      "id": "BF045",
+      "input": {
+        "product": "kraft paper takeaway food boxes",
+        "country": "United Kingdom",
+        "seller": "A factory in China that makes kraft paper takeaway food boxes for export"
+      },
+      "country_en": "United Kingdom",
+      "region": "Europe",
+      "category": "food_packaging",
+      "input_language": "en",
+      "counts_as_buyer": "UK catering disposables wholesalers and distributors, packaging distributors, restaurant chains that buy direct",
+      "false_buyers": [
+        "UK packaging converters that make boxes themselves (competitors)",
+        "Single restaurants and cafes (end users)",
+        "Amazon or eBay listings"
+      ],
+      "watch_for": "Large restaurant chains buy direct and count as buyers; single shops do not."
+    },
+    {
+      "id": "BF046",
+      "input": {
+        "product": "PET plastic food containers",
+        "country": "United Arab Emirates",
+        "seller": "A factory in China that makes PET plastic food containers for export"
+      },
+      "country_en": "United Arab Emirates",
+      "region": "Middle East",
+      "category": "food_packaging",
+      "input_language": "en",
+      "counts_as_buyer": "UAE food packaging traders and distributors, catering suppliers, food producers that buy in bulk",
+      "false_buyers": [
+        "UAE plastic packaging factories (there are many)",
+        "Single restaurants",
+        "Pages on noon.com or Dubai directories"
+      ],
+      "watch_for": "Check \"factory\" or \"our plant\" on UAE packaging sites: many are local makers."
+    },
+    {
+      "id": "BF047",
+      "input": {
+        "product": "aluminium foil containers",
+        "country": "Kuwait",
+        "seller": "A factory in China that makes aluminium foil containers for export"
+      },
+      "country_en": "Kuwait",
+      "region": "Middle East",
+      "category": "food_packaging",
+      "input_language": "en",
+      "counts_as_buyer": "Kuwaiti packaging traders and wholesalers, catering and food service suppliers",
+      "false_buyers": [
+        "Local foil container factories",
+        "Restaurants (end users)",
+        "Saudi or UAE companies that only list Kuwait"
+      ],
+      "watch_for": "Kuwaiti domains end in .com.kw or use .com: both can be local."
+    },
+    {
+      "id": "BF048",
+      "input": {
+        "product": "coffee bags with one-way valve",
+        "country": "Colombia",
+        "seller": "A factory in China that makes coffee bags with one-way valve for export"
+      },
+      "country_en": "Colombia",
+      "region": "Latin America",
+      "category": "food_packaging",
+      "input_language": "en",
+      "counts_as_buyer": "Colombian coffee roasters and exporters that pack coffee, packaging distributors",
+      "false_buyers": [
+        "Colombian flexible packaging makers (competitors)",
+        "Coffee shops that roast tiny volumes",
+        "Coffee federation and government pages"
+      ],
+      "watch_for": "Roasters manufacture coffee but buy bags: they are buyers."
+    },
+    {
+      "id": "BF049",
+      "input": {
+        "product": "paper cups",
+        "country": "Indonesia",
+        "seller": "A factory in China that makes paper cups for export"
+      },
+      "country_en": "Indonesia",
+      "region": "Southeast Asia",
+      "category": "food_packaging",
+      "input_language": "en",
+      "counts_as_buyer": "Indonesian packaging distributors, coffee and bubble tea chains, food service suppliers",
+      "false_buyers": [
+        "Indonesian paper cup factories",
+        "Single cafes",
+        "Tokopedia or Shopee listings"
+      ],
+      "watch_for": "Chains with hundreds of outlets buy direct and count as buyers."
+    },
+    {
+      "id": "BF050",
+      "input": {
+        "product": "glass jars for jam and honey",
+        "country": "France",
+        "seller": "A factory in China that makes glass jars for jam and honey for export"
+      },
+      "country_en": "France",
+      "region": "Europe",
+      "category": "food_packaging",
+      "input_language": "en",
+      "counts_as_buyer": "French packaging distributors, jam, honey and conserve producers that buy jars, food packaging wholesalers",
+      "false_buyers": [
+        "French glassworks (competitors)",
+        "Single farm shops buying a few boxes",
+        "Marketplaces"
+      ],
+      "watch_for": "Food producers make food, not jars: they are buyers."
+    },
+    {
+      "id": "BF051",
+      "input": {
+        "product": "compostable CPLA cutlery",
+        "country": "Canada",
+        "seller": "A factory in China that makes compostable CPLA cutlery for export"
+      },
+      "country_en": "Canada",
+      "region": "North America",
+      "category": "food_packaging",
+      "input_language": "en",
+      "counts_as_buyer": "Canadian food service packaging distributors, janitorial and catering suppliers, restaurant chains",
+      "false_buyers": [
+        "Canadian bioplastic makers",
+        "Single restaurants",
+        "US distributors without Canadian presence"
+      ],
+      "watch_for": "Bilingual pages are normal in Canada."
+    },
+    {
+      "id": "BF052",
+      "input": {
+        "product": "metal cans for canned fish",
+        "country": "Peru",
+        "seller": "A factory in China that makes metal cans for canned fish for export"
+      },
+      "country_en": "Peru",
+      "region": "Latin America",
+      "category": "food_packaging",
+      "input_language": "en",
+      "counts_as_buyer": "Peruvian fish canneries and food processors, packaging distributors",
+      "false_buyers": [
+        "Peruvian can makers (competitors)",
+        "Fishing fleets and fishmeal plants that do not can fish",
+        "Government fisheries pages"
+      ],
+      "watch_for": "Canneries buy cans in very large volume: strong buyers."
+    },
+    {
+      "id": "BF053",
+      "input": {
+        "product": "retort pouches",
+        "country": "Thailand",
+        "seller": "A factory in China that makes retort pouches for export"
+      },
+      "country_en": "Thailand",
+      "region": "Southeast Asia",
+      "category": "food_packaging",
+      "input_language": "en",
+      "counts_as_buyer": "Thai food processors (pet food, ready meals, tuna) that buy pouches, packaging traders",
+      "false_buyers": [
+        "Thai flexible packaging converters (competitors: Thailand has many)",
+        "Single restaurants",
+        "Trade fair pages"
+      ],
+      "watch_for": "High risk of competitors: Thai converters often use English pages that say \"our factory\"."
+    },
+    {
+      "id": "BF054",
+      "input": {
+        "product": "bubble tea cups and sealing film",
+        "country": "Malaysia",
+        "seller": "A factory in China that makes bubble tea cups and sealing film for export"
+      },
+      "country_en": "Malaysia",
+      "region": "Southeast Asia",
+      "category": "food_packaging",
+      "input_language": "en",
+      "counts_as_buyer": "Malaysian bubble tea chains and franchise suppliers, food service packaging distributors",
+      "false_buyers": [
+        "Local cup makers",
+        "Single tea shops",
+        "Shopee or Lazada listings"
+      ],
+      "watch_for": "Franchise suppliers that supply many shops count as buyers."
+    },
+    {
+      "id": "BF055",
+      "input": {
+        "product": "paper straws",
+        "country": "Denmark",
+        "seller": "A factory in China that makes paper straws for export"
+      },
+      "country_en": "Denmark",
+      "region": "Europe",
+      "category": "food_packaging",
+      "input_language": "en",
+      "counts_as_buyer": "Danish food service and catering wholesalers, packaging distributors, cafe chains",
+      "false_buyers": [
+        "Danish or European paper straw makers",
+        "Single cafes",
+        "Marketplace listings"
+      ],
+      "watch_for": "Danish pages are not language-checked; judge by address and +45 phone numbers."
+    },
+    {
+      "id": "BF056",
+      "input": {
+        "product": "private label skincare serums OEM",
+        "country": "United States",
+        "seller": "A factory in China that makes private label skincare serums OEM for export"
+      },
+      "country_en": "United States",
+      "region": "North America",
+      "category": "cosmetics_oem",
+      "input_language": "en",
+      "counts_as_buyer": "US skincare brands that outsource production, beauty retailers with own-label lines, brand incubators",
+      "false_buyers": [
+        "US contract manufacturers and private label labs (competitors)",
+        "Dermatology clinics (end users)",
+        "Amazon or Etsy sellers with no company site"
+      ],
+      "watch_for": "For OEM the buyer is the brand owner, not a distributor. Brand pages saying \"made in our lab\" are manufacturers."
+    },
+    {
+      "id": "BF057",
+      "input": {
+        "product": "OEM lipstick and color cosmetics",
+        "country": "France",
+        "seller": "A factory in China that makes OEM lipstick and color cosmetics for export"
+      },
+      "country_en": "France",
+      "region": "Europe",
+      "category": "cosmetics_oem",
+      "input_language": "en",
+      "counts_as_buyer": "French cosmetics brands and retailers with their own brand that outsource make-up production",
+      "false_buyers": [
+        "French and Italian cosmetic contract manufacturers (façonniers, competitors)",
+        "Beauty salons",
+        "Cosmetic ingredient suppliers"
+      ],
+      "watch_for": "\"Façonnier\" or \"sous-traitant cosmétique\" means a contract manufacturer: a competitor."
+    },
+    {
+      "id": "BF058",
+      "input": {
+        "product": "private label shampoo",
+        "country": "Brazil",
+        "seller": "A factory in China that makes private label shampoo for export"
+      },
+      "country_en": "Brazil",
+      "region": "Latin America",
+      "category": "cosmetics_oem",
+      "input_language": "en",
+      "counts_as_buyer": "Brazilian hair care brands, salon distributors with own brands, pharmacy and supermarket chains with own label",
+      "false_buyers": [
+        "Brazilian contract manufacturers (terceirização de cosméticos, competitors)",
+        "Single salons",
+        "Mercado Livre listings"
+      ],
+      "watch_for": "Brazil requires ANVISA registration: local brands often produce locally; note if they already import."
+    },
+    {
+      "id": "BF059",
+      "input": {
+        "product": "halal skincare OEM",
+        "country": "Indonesia",
+        "seller": "A factory in China that makes halal skincare OEM for export"
+      },
+      "country_en": "Indonesia",
+      "region": "Southeast Asia",
+      "category": "cosmetics_oem",
+      "input_language": "en",
+      "counts_as_buyer": "Indonesian skincare and beauty brands that outsource production, distributors with their own halal brands",
+      "false_buyers": [
+        "Indonesian cosmetics maklon (contract manufacturing) factories (competitors)",
+        "Beauty clinics",
+        "Shopee or Tokopedia sellers"
+      ],
+      "watch_for": "\"Maklon\" means contract manufacturing in Indonesian: a competitor."
+    },
+    {
+      "id": "BF060",
+      "input": {
+        "product": "false eyelashes",
+        "country": "Ireland",
+        "seller": "A factory in China that makes false eyelashes for export"
+      },
+      "country_en": "Ireland",
+      "region": "Europe",
+      "category": "cosmetics_oem",
+      "input_language": "en",
+      "counts_as_buyer": "Irish beauty brands and salon suppliers, cosmetics distributors, pharmacy chains with beauty lines",
+      "false_buyers": [
+        "Lash technicians and salons (end users)",
+        "UK companies with no Irish presence",
+        "Social media shop pages"
+      ],
+      "watch_for": "Small Irish market: a brand selling to Ireland and the UK from Ireland counts."
+    },
+    {
+      "id": "BF061",
+      "input": {
+        "product": "airless cosmetic bottles",
+        "country": "Italy",
+        "seller": "A factory in China that makes airless cosmetic bottles for export"
+      },
+      "country_en": "Italy",
+      "region": "Europe",
+      "category": "cosmetics_oem",
+      "input_language": "en",
+      "counts_as_buyer": "Italian cosmetics brands and contract manufacturers that fill bottles, cosmetic packaging distributors",
+      "false_buyers": [
+        "Italian cosmetic packaging makers (competitors: Italy has many)",
+        "Design agencies",
+        "Trade fair pages (Cosmoprof)"
+      ],
+      "watch_for": "Italian contract manufacturers make cosmetics but buy packaging: they are buyers of bottles."
+    },
+    {
+      "id": "BF062",
+      "input": {
+        "product": "OEM nail polish",
+        "country": "Argentina",
+        "seller": "A factory in China that makes OEM nail polish for export"
+      },
+      "country_en": "Argentina",
+      "region": "Latin America",
+      "category": "cosmetics_oem",
+      "input_language": "en",
+      "counts_as_buyer": "Argentine cosmetics brands, beauty distributors and pharmacy chains with own brands",
+      "false_buyers": [
+        "Argentine cosmetic contract manufacturers",
+        "Nail salons",
+        "MercadoLibre listings"
+      ],
+      "watch_for": "Argentina restricts imports: note pages that say they import, which are stronger leads."
+    },
+    {
+      "id": "BF063",
+      "input": {
+        "product": "perfume glass bottles",
+        "country": "United Arab Emirates",
+        "seller": "A factory in China that makes perfume glass bottles for export"
+      },
+      "country_en": "United Arab Emirates",
+      "region": "Middle East",
+      "category": "cosmetics_oem",
+      "input_language": "en",
+      "counts_as_buyer": "UAE perfume brands and perfume makers that fill bottles, perfume packaging traders",
+      "false_buyers": [
+        "UAE bottle and packaging factories",
+        "Perfume retail shops that sell finished perfume only",
+        "Pages on Dubai business directories"
+      ],
+      "watch_for": "UAE perfume houses manufacture perfume but buy bottles: they are buyers."
+    },
+    {
+      "id": "BF064",
+      "input": {
+        "product": "sheet masks OEM",
+        "country": "Philippines",
+        "seller": "A factory in China that makes sheet masks OEM for export"
+      },
+      "country_en": "Philippines",
+      "region": "Southeast Asia",
+      "category": "cosmetics_oem",
+      "input_language": "en",
+      "counts_as_buyer": "Philippine skincare brands, drugstore and beauty retail chains with own label, beauty distributors",
+      "false_buyers": [
+        "Local contract manufacturers",
+        "Spas and clinics (end users)",
+        "Lazada or Shopee sellers"
+      ],
+      "watch_for": "A company that has the product made for it under its own brand is a buyer, not a manufacturer."
+    },
+    {
+      "id": "BF065",
+      "input": {
+        "product": "korean style cushion foundation OEM",
+        "country": "Mexico",
+        "seller": "A factory in China that makes korean style cushion foundation OEM for export"
+      },
+      "country_en": "Mexico",
+      "region": "Latin America",
+      "category": "cosmetics_oem",
+      "input_language": "en",
+      "counts_as_buyer": "Mexican beauty brands and retailers with own brands, cosmetics importers and distributors",
+      "false_buyers": [
+        "Mexican cosmetics maquila (contract manufacturing) companies",
+        "Beauty salons",
+        "MercadoLibre listings"
+      ],
+      "watch_for": "\"Maquila de cosméticos\" means contract manufacturing: a competitor."
+    },
+    {
+      "id": "BF066",
+      "input": {
+        "product": "brake pads",
+        "country": "Egypt",
+        "seller": "A factory in China that makes brake pads for export"
+      },
+      "country_en": "Egypt",
+      "region": "Middle East",
+      "category": "auto_parts",
+      "input_language": "en",
+      "counts_as_buyer": "Egyptian auto parts importers and wholesalers, distributors that supply workshops",
+      "false_buyers": [
+        "Car repair workshops (end users)",
+        "Car dealerships that only use original parts",
+        "Local brake pad assemblers"
+      ],
+      "watch_for": "Arabic-only pages are common: judge by address and +20 phone numbers."
+    },
+    {
+      "id": "BF067",
+      "input": {
+        "product": "bicycle components",
+        "country": "Netherlands",
+        "seller": "A factory in China that makes bicycle components for export"
+      },
+      "country_en": "Netherlands",
+      "region": "Europe",
+      "category": "sports",
+      "input_language": "en",
+      "counts_as_buyer": "Dutch bicycle parts wholesalers and distributors, bicycle brands that assemble and buy components",
+      "false_buyers": [
+        "Single bicycle shops",
+        "Bicycle frame makers that only make frames in their own factory",
+        "Bol.com listings"
+      ],
+      "watch_for": "Dutch bicycle brands assemble bikes but buy components: they are buyers."
+    },
+    {
+      "id": "BF068",
+      "input": {
+        "product": "clumping cat litter",
+        "country": "Austria",
+        "seller": "A factory in China that makes clumping cat litter for export"
+      },
+      "country_en": "Austria",
+      "region": "Europe",
+      "category": "pet",
+      "input_language": "en",
+      "counts_as_buyer": "Austrian pet supply wholesalers, pet store chains, distributors for Austria and neighbouring markets",
+      "false_buyers": [
+        "Pet shops with one location",
+        "German companies with no Austrian presence",
+        "Marketplace listings"
+      ],
+      "watch_for": "Austrian domains end in .at; pages are in German."
+    },
+    {
+      "id": "BF069",
+      "input": {
+        "product": "hand tools",
+        "country": "Greece",
+        "seller": "A factory in China that makes hand tools for export"
+      },
+      "country_en": "Greece",
+      "region": "Europe",
+      "category": "tools",
+      "input_language": "en",
+      "counts_as_buyer": "Greek tools and hardware importers and wholesalers, DIY retail chains, industrial supply distributors",
+      "false_buyers": [
+        "A local factory that makes the same product (a competitor), even if its site also says it distributes",
+        "Construction companies (end users)",
+        "Skroutz listings"
+      ],
+      "watch_for": "Greek pages are not language-checked; judge by address and +30 phone numbers."
+    },
+    {
+      "id": "BF070",
+      "input": {
+        "product": "porcelain floor tiles",
+        "country": "United States",
+        "seller": "A factory in China that makes porcelain floor tiles for export"
+      },
+      "country_en": "United States",
+      "region": "North America",
+      "category": "building_materials",
+      "input_language": "en",
+      "counts_as_buyer": "US tile distributors and importers, flooring wholesalers, home improvement chains that import",
+      "false_buyers": [
+        "US sales offices of Italian or Spanish tile factories (competitors)",
+        "Tile installers (service)",
+        "Showroom pages of a single designer"
+      ],
+      "watch_for": "Many tile brands in the US are foreign factories' branches: check whether they sell only their own production."
+    },
+    {
+      "id": "BF071",
+      "input": {
+        "product": "LED street lights",
+        "country": "Qatar",
+        "seller": "A factory in China that makes LED street lights for export"
+      },
+      "country_en": "Qatar",
+      "region": "Middle East",
+      "category": "lighting",
+      "input_language": "en",
+      "counts_as_buyer": "Qatari electrical and lighting suppliers, contractors that supply public works, lighting distributors",
+      "false_buyers": [
+        "Government tender pages",
+        "Lighting designers",
+        "Local branches of global lighting brands"
+      ],
+      "watch_for": "Public lighting is bought through contractors: contractors that supply material count."
+    },
+    {
+      "id": "BF072",
+      "input": {
+        "product": "plush toys",
+        "country": "Portugal",
+        "seller": "A factory in China that makes plush toys for export"
+      },
+      "country_en": "Portugal",
+      "region": "Europe",
+      "category": "toys",
+      "input_language": "en",
+      "counts_as_buyer": "Portuguese toy importers and distributors, toy retail chains, promotional product companies",
+      "false_buyers": [
+        "Portuguese toy makers",
+        "Single toy shops",
+        "Marketplace listings"
+      ],
+      "watch_for": "Promotional product companies buy plush toys in bulk and count as buyers."
+    },
+    {
+      "id": "BF073",
+      "input": {
+        "product": "yoga mats",
+        "country": "Switzerland",
+        "seller": "A factory in China that makes yoga mats for export"
+      },
+      "country_en": "Switzerland",
+      "region": "Europe",
+      "category": "sports",
+      "input_language": "en",
+      "counts_as_buyer": "Swiss sporting goods distributors and retail chains, yoga and fitness brands that source mats",
+      "false_buyers": [
+        "Yoga studios (end users)",
+        "German or Austrian shops shipping to Switzerland",
+        "Brands that make mats in their own European factory"
+      ],
+      "watch_for": "Swiss pages may be German, French or Italian: all three are local."
+    },
+    {
+      "id": "BF074",
+      "input": {
+        "product": "garden hoses and fittings",
+        "country": "Czech Republic",
+        "seller": "A factory in China that makes garden hoses and fittings for export"
+      },
+      "country_en": "Czech Republic",
+      "region": "Europe",
+      "category": "garden",
+      "input_language": "en",
+      "counts_as_buyer": "Czech garden and DIY wholesalers, garden centre chains, irrigation equipment distributors",
+      "false_buyers": [
+        "A local factory that makes the same product (a competitor), even if its site also says it distributes",
+        "Landscaping companies (end users)",
+        "Marketplace listings"
+      ],
+      "watch_for": "Czech pages are not language-checked; judge by address and +420 phone numbers."
+    },
+    {
+      "id": "BF075",
+      "input": {
+        "product": "不锈钢水槽",
+        "country": "沙特",
+        "seller": "A factory in China that makes stainless steel kitchen sinks for export"
+      },
+      "country_en": "Saudi Arabia",
+      "region": "Middle East",
+      "category": "hardware",
+      "input_language": "zh",
+      "counts_as_buyer": "Saudi sanitary ware and kitchen equipment traders, building materials suppliers, kitchen cabinet companies that import sinks",
+      "false_buyers": [
+        "Local sink makers",
+        "Contractors that only install",
+        "Pages on Saudi B2B portals"
+      ],
+      "watch_for": "Kitchen cabinet companies make cabinets but buy sinks: they are buyers."
+    },
+    {
+      "id": "BF076",
+      "input": {
+        "product": "太阳能路灯灯杆",
+        "country": "越南",
+        "seller": "A factory in China that makes solar street light poles for export"
+      },
+      "country_en": "Vietnam",
+      "region": "Southeast Asia",
+      "category": "lighting",
+      "input_language": "zh",
+      "counts_as_buyer": "Vietnamese electrical and lighting distributors, solar distributors, contractors that supply public works",
+      "false_buyers": [
+        "Vietnamese pole and steel structure makers",
+        "Government project pages",
+        "Single installers"
+      ],
+      "watch_for": "Product and country typed in Chinese."
+    },
+    {
+      "id": "BF077",
+      "input": {
+        "product": "瓷砖",
+        "country": "墨西哥",
+        "seller": "A factory in China that makes ceramic tiles for export"
+      },
+      "country_en": "Mexico",
+      "region": "Latin America",
+      "category": "building_materials",
+      "input_language": "zh",
+      "counts_as_buyer": "Mexican tile distributors and importers, building material chains, flooring wholesalers",
+      "false_buyers": [
+        "Mexican tile factories (Mexico produces a lot of tile)",
+        "Installers",
+        "MercadoLibre listings"
+      ],
+      "watch_for": "High risk of competitors: check for \"fabricamos\" and \"nuestra planta\"."
+    },
+    {
+      "id": "BF078",
+      "input": {
+        "product": "充电宝",
+        "country": "德国",
+        "seller": "A factory in China that makes power banks for export"
+      },
+      "country_en": "Germany",
+      "region": "Europe",
+      "category": "electronics",
+      "input_language": "zh",
+      "counts_as_buyer": "German consumer electronics distributors and wholesalers, promotional product companies, retail chains that import",
+      "false_buyers": [
+        "Amazon sellers with no company site",
+        "Brand offices of Chinese power bank brands (competitors)",
+        "Repair shops"
+      ],
+      "watch_for": "Product and country typed in Chinese."
+    },
+    {
+      "id": "BF079",
+      "input": {
+        "product": "化妆品软管",
+        "country": "巴西",
+        "seller": "A factory in China that makes cosmetic tubes for export"
+      },
+      "country_en": "Brazil",
+      "region": "Latin America",
+      "category": "cosmetics_oem",
+      "input_language": "zh",
+      "counts_as_buyer": "Brazilian cosmetics brands and contract manufacturers that fill tubes, packaging distributors",
+      "false_buyers": [
+        "Brazilian tube makers",
+        "Design agencies",
+        "Mercado Livre listings"
+      ],
+      "watch_for": "Product and country typed in Chinese."
+    },
+    {
+      "id": "BF080",
+      "input": {
+        "product": "一次性纸碗",
+        "country": "印度尼西亚",
+        "seller": "A factory in China that makes disposable paper bowls for export"
+      },
+      "country_en": "Indonesia",
+      "region": "Southeast Asia",
+      "category": "food_packaging",
+      "input_language": "zh",
+      "counts_as_buyer": "Indonesian packaging distributors, food chains and catering companies that buy in bulk",
+      "false_buyers": [
+        "Local paper packaging factories",
+        "Single restaurants",
+        "Tokopedia or Shopee listings"
+      ],
+      "watch_for": "Product and country typed in Chinese."
+    },
+    {
+      "id": "BF081",
+      "input": {
+        "product": "PP编织袋",
+        "country": "美国",
+        "seller": "A factory in China that makes woven polypropylene bags for export"
+      },
+      "country_en": "United States",
+      "region": "North America",
+      "category": "food_packaging",
+      "input_language": "zh",
+      "counts_as_buyer": "US importers of bulk packaging, feed, seed and rice packers that buy bags, packaging distributors",
+      "false_buyers": [
+        "US bag converters (competitors)",
+        "Farms buying a few bags",
+        "Amazon listings"
+      ],
+      "watch_for": "Product and country typed in Chinese."
+    },
+    {
+      "id": "BF082",
+      "input": {
+        "product": "床单",
+        "country": "阿联酋",
+        "seller": "A factory in China that makes bed sheets for export"
+      },
+      "country_en": "United Arab Emirates",
+      "region": "Middle East",
+      "category": "textiles",
+      "input_language": "zh",
+      "counts_as_buyer": "UAE hotel supply companies, home textile traders and wholesalers, retail chains",
+      "false_buyers": [
+        "Hotels (end users)",
+        "Indian or Pakistani mills with Dubai offices (competitors)",
+        "noon.com listings"
+      ],
+      "watch_for": "Product and country typed in Chinese."
+    },
+    {
+      "id": "BF083",
+      "input": {
+        "product": "工业吊扇",
+        "country": "泰国",
+        "seller": "A factory in China that makes industrial ceiling fans for export"
+      },
+      "country_en": "Thailand",
+      "region": "Southeast Asia",
+      "category": "machinery",
+      "input_language": "zh",
+      "counts_as_buyer": "Thai distributors of ventilation and electrical equipment, industrial supply wholesalers",
+      "false_buyers": [
+        "Thai fan makers",
+        "Factories and warehouses that use fans",
+        "Government pages"
+      ],
+      "watch_for": "Product and country typed in Chinese."
+    },
+    {
+      "id": "BF084",
+      "input": {
+        "product": "solar water pumps",
+        "country": "South Africa",
+        "seller": "A factory in China that makes solar water pumps for export"
+      },
+      "country_en": "South Africa",
+      "region": "Africa",
+      "category": "machinery",
+      "input_language": "en",
+      "counts_as_buyer": "South African irrigation and borehole equipment distributors, agricultural supply wholesalers, solar wholesalers that stock pumps",
+      "false_buyers": [
+        "South African pump makers (competitors)",
+        "Single-farm installers with no stock",
+        "Government water agency pages",
+        "Gumtree or Takealot listings"
+      ],
+      "watch_for": "Takealot is a marketplace; a farm co-op that buys for members counts as a buyer."
+    },
+    {
+      "id": "BF085",
+      "input": {
+        "product": "LED street lights",
+        "country": "Nigeria",
+        "seller": "A factory in China that makes LED street lights for export"
+      },
+      "country_en": "Nigeria",
+      "region": "Africa",
+      "category": "lighting",
+      "input_language": "en",
+      "counts_as_buyer": "Nigerian electrical wholesalers and lighting distributors, EPC contractors that buy for projects, importers in Lagos trade markets",
+      "false_buyers": [
+        "Local assembly plants (competitors)",
+        "Jumia or Konga listings",
+        "State government tender pages",
+        "Freight forwarders"
+      ],
+      "watch_for": "Many Nigerian importers have no website and only a Facebook page: those are not confirmed websites."
+    },
+    {
+      "id": "BF086",
+      "input": {
+        "product": "motorcycle spare parts",
+        "country": "Kenya",
+        "seller": "A factory in China that makes motorcycle spare parts for export"
+      },
+      "country_en": "Kenya",
+      "region": "Africa",
+      "category": "auto_parts",
+      "input_language": "en",
+      "counts_as_buyer": "Kenyan motorcycle parts importers and wholesalers, boda boda dealers with stock, auto parts distributors in Nairobi and Mombasa",
+      "false_buyers": [
+        "Motorcycle assemblers (competitors for parts they make)",
+        "Repair garages",
+        "Jiji or Kilimall listings",
+        "Ride-hailing companies"
+      ],
+      "watch_for": "Boda boda dealers that sell parts in volume count as buyers."
+    },
+    {
+      "id": "BF087",
+      "input": {
+        "product": "ceramic floor tiles",
+        "country": "Morocco",
+        "seller": "A factory in China that makes ceramic floor tiles for export"
+      },
+      "country_en": "Morocco",
+      "region": "Africa",
+      "category": "building_materials",
+      "input_language": "en",
+      "counts_as_buyer": "Moroccan building material importers and distributors, tile showrooms with wholesale sales, construction material wholesalers",
+      "false_buyers": [
+        "Moroccan tile factories (competitors)",
+        "Tiling contractors",
+        "Property developers",
+        "Avito listings"
+      ],
+      "watch_for": "Moroccan pages are often in French: the app must not reject them as foreign. Typed in English."
+    },
+    {
+      "id": "BF088",
+      "input": {
+        "product": "plastic packaging film",
+        "country": "Ghana",
+        "seller": "A factory in China that makes plastic packaging film for export"
+      },
+      "country_en": "Ghana",
+      "region": "Africa",
+      "category": "food_packaging",
+      "input_language": "en",
+      "counts_as_buyer": "Ghanaian food and beverage packers that buy film in volume, packaging distributors, importers in Accra and Tema",
+      "false_buyers": [
+        "Local film extruders (competitors)",
+        "Tolon or Jumia listings",
+        "Trade fair pages",
+        "Ghana Standards Authority pages"
+      ],
+      "watch_for": "A food packer is an end user that counts as a buyer here (packaging goes into what they sell)."
+    },
+    {
+      "id": "BF089",
+      "input": {
+        "product": "industrial sewing machines",
+        "country": "Bangladesh",
+        "seller": "A factory in China that makes industrial sewing machines for export"
+      },
+      "country_en": "Bangladesh",
+      "region": "South Asia",
+      "category": "machinery",
+      "input_language": "en",
+      "counts_as_buyer": "Bangladeshi garment machinery importers and dealers, garment factories in Dhaka and Chittagong that buy machines in volume",
+      "false_buyers": [
+        "Sewing machine brands' own Dhaka offices (competitors)",
+        "Garment buying houses (service)",
+        "Daraz listings",
+        "BGMEA association pages"
+      ],
+      "watch_for": "A garment factory is an end user that counts as a buyer: it buys machines, it does not make them."
+    },
+    {
+      "id": "BF090",
+      "input": {
+        "product": "solar panels",
+        "country": "Pakistan",
+        "seller": "A factory in China that makes solar panels for export"
+      },
+      "country_en": "Pakistan",
+      "region": "South Asia",
+      "category": "electronics",
+      "input_language": "en",
+      "counts_as_buyer": "Pakistani solar importers and distributors, EPC companies that buy in volume, electrical wholesalers in Karachi and Lahore",
+      "false_buyers": [
+        "Pakistani panel assemblers (competitors)",
+        "Single-home installers with no stock",
+        "Daraz or OLX listings",
+        "AEDB government pages"
+      ],
+      "watch_for": "Pakistan imports most panels from China: expect many importers and many sellers of panels; sellers with stock count."
+    },
+    {
+      "id": "BF091",
+      "input": {
+        "product": "surgical instruments",
+        "country": "India",
+        "seller": "A factory in China that makes surgical instruments for export"
+      },
+      "country_en": "India",
+      "region": "South Asia",
+      "category": "medical",
+      "input_language": "en",
+      "counts_as_buyer": "Indian hospital supply distributors and medical equipment dealers that import instruments, hospital groups with central purchasing",
+      "false_buyers": [
+        "Sialkot or Indian instrument makers (competitors)",
+        "IndiaMART or TradeIndia listings",
+        "Single clinics",
+        "Medical colleges"
+      ],
+      "watch_for": "IndiaMART dominates Indian search results and is never a company."
+    },
+    {
+      "id": "BF092",
+      "input": {
+        "product": "tea packaging machines",
+        "country": "Sri Lanka",
+        "seller": "A factory in China that makes tea packaging machines for export"
+      },
+      "country_en": "Sri Lanka",
+      "region": "South Asia",
+      "category": "machinery",
+      "input_language": "en",
+      "counts_as_buyer": "Sri Lankan tea packers and exporters that buy packing lines, industrial machinery importers in Colombo",
+      "false_buyers": [
+        "Machine makers' agents that only sell one brand (unclear)",
+        "Tea Board pages",
+        "Tea auction brokers (service)",
+        "Freight forwarders"
+      ],
+      "watch_for": "Tea exporters are end users that count as buyers."
+    },
+    {
+      "id": "BF093",
+      "input": {
+        "product": "办公椅配件",
+        "country": "印度",
+        "seller": "A factory in China that makes office chair components (mechanisms, gas lifts, casters) for export"
+      },
+      "country_en": "India",
+      "region": "South Asia",
+      "category": "home",
+      "input_language": "zh",
+      "counts_as_buyer": "Indian office furniture makers that buy chair mechanisms, gas lifts and casters; furniture hardware importers and distributors",
+      "false_buyers": [
+        "Indian makers of chair mechanisms (competitors)",
+        "Office furniture retailers with no manufacturing or import",
+        "IndiaMART listings",
+        "Interior design studios"
+      ],
+      "watch_for": "Product and country typed in Chinese. A furniture maker buying components counts as a buyer."
+    },
+    {
+      "id": "BF094",
+      "input": {
+        "product": "pet grooming tools",
+        "country": "Japan",
+        "seller": "A factory in China that makes pet grooming tools for export"
+      },
+      "country_en": "Japan",
+      "region": "East Asia & Oceania",
+      "category": "pet",
+      "input_language": "en",
+      "counts_as_buyer": "Japanese pet product wholesalers and importers, pet store chains with central buying, grooming supply distributors",
+      "false_buyers": [
+        "Japanese grooming tool makers (competitors)",
+        "Rakuten or Amazon.co.jp listings",
+        "Single grooming salons",
+        "Pet shows"
+      ],
+      "watch_for": "Japanese company pages are often Japanese-only: the website check must still accept them."
+    },
+    {
+      "id": "BF095",
+      "input": {
+        "product": "stainless steel water bottles",
+        "country": "South Korea",
+        "seller": "A factory in China that makes stainless steel water bottles for export"
+      },
+      "country_en": "South Korea",
+      "region": "East Asia & Oceania",
+      "category": "home",
+      "input_language": "en",
+      "counts_as_buyer": "Korean promotional product companies, kitchenware importers and distributors, retail chains with private labels",
+      "false_buyers": [
+        "Korean bottle makers (competitors)",
+        "Coupang or Naver Smart Store listings",
+        "Design agencies",
+        "Government procurement pages"
+      ],
+      "watch_for": "Promotional product companies that order custom bottles count as buyers."
+    },
+    {
+      "id": "BF096",
+      "input": {
+        "product": "garden hose reels",
+        "country": "Australia",
+        "seller": "A factory in China that makes garden hose reels for export"
+      },
+      "country_en": "Australia",
+      "region": "East Asia & Oceania",
+      "category": "garden",
+      "input_language": "en",
+      "counts_as_buyer": "Australian hardware and garden wholesalers, hardware chains with central buying, irrigation distributors",
+      "false_buyers": [
+        "Australian reel makers (competitors)",
+        "eBay Australia listings",
+        "Landscaping services",
+        "Council pages"
+      ],
+      "watch_for": "Bunnings is a retail chain with central buying and counts as a buyer; a marketplace does not."
+    },
+    {
+      "id": "BF097",
+      "input": {
+        "product": "commercial kitchen equipment",
+        "country": "New Zealand",
+        "seller": "A factory in China that makes commercial kitchen equipment for export"
+      },
+      "country_en": "New Zealand",
+      "region": "East Asia & Oceania",
+      "category": "machinery",
+      "input_language": "en",
+      "counts_as_buyer": "New Zealand hospitality equipment importers and distributors, catering supply wholesalers",
+      "false_buyers": [
+        "Local fabricators of stainless benches (competitors)",
+        "Trade Me listings",
+        "Restaurants (end users)",
+        "Kitchen design consultants"
+      ],
+      "watch_for": ".co.nz is the local domain; .com.au sites are another country."
+    },
+    {
+      "id": "BF098",
+      "input": {
+        "product": "LED grow lights",
+        "country": "Australia",
+        "seller": "A factory in China that makes LED grow lights for export"
+      },
+      "country_en": "Australia",
+      "region": "East Asia & Oceania",
+      "category": "lighting",
+      "input_language": "en",
+      "counts_as_buyer": "Australian hydroponics wholesalers and distributors, horticultural supply companies, commercial growers that buy in volume",
+      "false_buyers": [
+        "Australian light assemblers (competitors)",
+        "eBay or Amazon.com.au listings",
+        "Single hobby shops with no wholesale",
+        "Research institutes"
+      ],
+      "watch_for": "Hydroponics distributors are the main channel."
+    },
+    {
+      "id": "BF099",
+      "input": {
+        "product": "children's bicycles",
+        "country": "Japan",
+        "seller": "A factory in China that makes children's bicycles for export"
+      },
+      "country_en": "Japan",
+      "region": "East Asia & Oceania",
+      "category": "toys",
+      "input_language": "en",
+      "counts_as_buyer": "Japanese bicycle importers and wholesalers, retail chains and home centres with central buying, toy distributors",
+      "false_buyers": [
+        "Japanese bicycle makers (competitors)",
+        "Rakuten, Yahoo Shopping or Mercari listings",
+        "Bicycle repair shops",
+        "Safety standard bodies"
+      ],
+      "watch_for": "Home centre chains count as buyers; marketplaces never do."
+    },
+    {
+      "id": "BF100",
+      "input": {
+        "product": "瑜伽垫",
+        "country": "韩国",
+        "seller": "A factory in China that makes yoga mats for export"
+      },
+      "country_en": "South Korea",
+      "region": "East Asia & Oceania",
+      "category": "sports",
+      "input_language": "zh",
+      "counts_as_buyer": "Korean fitness equipment importers and distributors, sportswear brands that source mats under their own label, gym chains with central buying",
+      "false_buyers": [
+        "Korean mat makers (competitors)",
+        "Coupang listings",
+        "Single yoga studios",
+        "Fitness influencer pages"
+      ],
+      "watch_for": "Product and country typed in Chinese. A brand that has mats made under its own label is a buyer."
+    }
+  ]
+}

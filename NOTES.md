@@ -47,6 +47,7 @@ myself and turned what I found into the next fix.
 | 5 | 9 of 10 scored 5/5, so the score told the user nothing | The scoring rules were too easy | Scoring rules version 2 |
 | 6 | All targets met. Scores now 4 or 5: every company really is a close match | The search is already narrow; the rules can't yet tell good from best | Next rule: how to treat companies that also manufacture |
 | 7 | Evaluation found 2 false buyers in the round 6 sample. One scored 5/5 as a distributor, but its own homepage says it designs and makes handles. Another was linked to a guessed website that belongs to a Portuguese manufacturer | The manufacturer filter only read the AI's "type" field. Guessed websites were only checked for the company name, not the country | Check page text for "we make this" in six languages and flag the company. Drop a guessed website when the domain, language or address points to another country |
+| 8 | The checks had only ever been tested on Spanish pages. 225 hand-labelled inputs in 11 languages scored 68%: Häfele read as "h fele", Müller never matched muellerbeschlaege.de, 3-letter names matched no domain, blogspot pages counted as official sites, Dutch, Polish, Turkish, Indonesian, Vietnamese and Arabic "we manufacture" was invisible, a Spanish About page came back as "language unknown" | Accents were folded with a Spanish-only table, the domain rule read only the first host label, language detection needed 15 stopword hits, no cues or stopwords for the new markets, legal forms from Mexico, Turkey, India, Japan unknown | NFKD accent folding plus the German ue/ae spelling, every host label checked, free hosts excluded, cues and stopwords for 6 more languages, 30 more legal forms, 25 more marketplaces, 20 more country endings. Benchmark 100%, kept as a CI regression test |
 
 **Round 7: evaluation found 2 false buyers.** While building a separate test set, the round 6 sample was
 checked by hand against each company's own page.
@@ -71,6 +72,18 @@ and the app shows which site was rejected and why.
 Round 5 also proved the evidence check works: the AI quoted "Herramientas y accesorios" (tools and
 accessories) while the page says "Herrajes y accesorios" (hardware and accessories). One changed word,
 and the app refused to mark the quote as checked.
+
+**Round 8: measuring the checks themselves (14 Dec 2026).** Rounds 1 to 7 measured one real search. The deterministic
+checks are where most of the trust comes from, and they had never been scored outside Spain. So round 8 built
+`eval/offline_cases.json`: 225 inputs labelled by hand (79 page sentences for the manufacturer flag, 38 links for the
+official-website rule, 34 sites for the not-a-buyer list, 24 guessed sites for the country check, 14 texts for page
+language, 24 name pairs, 6 names for domain guessing, 6 model answers), covering Spanish, Portuguese, German, French,
+Italian, English, Dutch, Polish, Turkish, Indonesian, Vietnamese and Arabic. `python eval/offline_eval.py` scored the
+code before any change at 68% (153 of 225) and after the fixes at 100%. The before/after table per check is in the
+README. Because the inputs were written together with the fixes, the number says what the checks now cover, not how they
+do on unseen pages; the benchmark's job from here is to stop regressions (it runs in CI) and to collect every false buyer
+found in real searches as a new item. The live set `eval/cases.json` was extended from 83 to 100 searches (Africa, South
+Asia, East Asia and Oceania) and a manual GitHub Action runs it with the API key stored as a repository secret.
 
 ## Measuring instead of guessing
 
@@ -164,3 +177,35 @@ someone (demand for a report checked by hand), and whether the thumbs up rate go
 ## What I learned
 
 [Write this part yourself: two or three sentences in your own words.]
+
+## Expanded evaluation set (Nov 2026)
+
+Rounds 1 to 7 all used one search: stainless steel kitchen hardware for Spain. The evaluation set in
+`eval/cases.json` now has 83 cases, with that search kept as case BF001.
+
+**What it covers**
+- 37 countries: 29 cases in Europe (17 countries), 16 in the Middle East, 15 in Latin America,
+  14 in Southeast Asia and 9 in North America (US and Canada).
+- Products: food packaging (13), machinery (11), textiles (11), cosmetics OEM (11), home and furniture (10),
+  electronic components (10), hardware (6) and a few others (building materials, lighting, auto parts, toys,
+  sports, pet, garden, tools).
+- 10 cases are typed in Chinese, to check that translation still finds local companies.
+
+**How each case is judged.** Every case gives the input (product, country, seller), who counts as a buyer
+(`counts_as_buyer`) and what a false buyer looks like for that product (`false_buyers`), plus a note on the main trap.
+Some false buyers depend on the product: a garment maker is a buyer of fabric, a coffee roaster is a buyer of coffee bags,
+and for cosmetics OEM the buyer is the brand owner, while a local contract manufacturer is a competitor.
+Each company is labelled by hand with one of: buyer, end_user, manufacturer, platform, directory, service,
+wrong_country, not_found, unclear (definitions are in the file). BF001 also lists the two false buyers found in round 7.
+
+**How to run it**
+
+```bash
+python eval/run_eval.py --check          # check the case file, no API key needed
+python eval/run_eval.py --limit 5        # first 5 cases, needs the same API key as the app
+python eval/run_eval.py                  # all 83 cases
+```
+
+Each run is saved in `eval/runs/<time>/`: one JSON file per case, `summary.json` with the automatic metrics
+(fully verified buyers, official website confirmed, quotes checked, possible manufacturers flagged) and `labels.csv`
+with one row per company and an empty `hand_label` column to fill in. Emails are not drafted during an evaluation run.

@@ -18,3 +18,6 @@ jobs:
       - run: python -m pytest tests -q
       # Recompute the sample's metrics; fails if they no longer match the saved summary
       - run: python eval/score_results.py
+      # The offline benchmark: 225 hand-labelled inputs for the deterministic checks, must stay at 100%
+      - run: python eval/offline_eval.py
+      - run: python eval/run_eval.py --check

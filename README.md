@@ -32,6 +32,38 @@ python eval/score_results.py
 
 Full test log, round by round, is in [NOTES.md](NOTES.md). Sample outputs are in [samples/](samples/).
 
+### Round 8: the checks measured on 11 languages and 40 markets
+
+The checks that run after the AI has answered (manufacturer flag, official-website rule, not-a-buyer list,
+country check, page language, duplicate names, domain guessing) were only ever tested on the Spanish search.
+Round 8 wrote 225 hand-labelled inputs for them in Spanish, Portuguese, German, French, Italian, English,
+Dutch, Polish, Turkish, Indonesian, Vietnamese and Arabic, scored the code, then fixed what failed.
+
+| Check | Before | After | What was wrong |
+|---|---|---|---|
+| Manufacturer flag (79 page sentences) | 70% | **100%** | No cues for Dutch, Polish, Turkish, Indonesian, Vietnamese or Arabic; "fabricación propia", "als Hersteller", "fabricant français de", "specialised in the manufacture of" were missed |
+| Official website rule (38 links) | 71% | **100%** | Häfele became "h fele" (only Spanish accents were known), Müller never matched muellerbeschlaege.de, 3-letter names (ABC Trading) matched nothing, language subdomains (en.hettich.com) failed, blogspot and wixsite pages passed as official sites |
+| Not-a-buyer list (34 sites) | 65% | **100%** | Marketplaces and job boards in Africa, South Asia, East Asia and Latin America were missing (Flipkart, Daraz, Bukalapak, Taobao, OLX, Bayt, ...) |
+| Country check (24 guessed sites) | 75% | **100%** | Dutch, Polish, Turkish and Indonesian pages were invisible to the language check; .co.nz, .co.za, .co.ke and 20 other endings were unknown |
+| Page language (14 texts) | 50% | **100%** | Needed 15 stopword hits, so a normal About page in Spanish or Italian came back as "unknown" |
+| Duplicate company names (24 pairs) | 62% | **100%** | Legal forms from Mexico, Turkey, India, Canada, Japan and the Balkans (S.A. de C.V., A.Ş., Pvt. Ltd., Ltée, K.K., d.o.o.) were not ignored |
+| Domain guessing (6 names) | 50% | **100%** | fajotaiberica.es was never tried, nor the German ue/ae spelling, nor anything for ABC Trading |
+| **All 225 items** | **68%** | **100%** | |
+
+Honest reading: the inputs were written together with the fixes, so 100% means "every pattern we thought
+of now works", not accuracy on unseen pages. The benchmark is kept as a regression test (CI fails if any
+item breaks) and grows with every false buyer found in real searches.
+
+```bash
+python eval/offline_eval.py --verbose      # no API key, runs in a second
+```
+
+The live evaluation set ([eval/cases.json](eval/cases.json)) now has 100 searches across Europe, the Middle
+East, Latin America, North America, Southeast Asia, Africa, South Asia, East Asia and Oceania, 12 of them
+typed in Chinese. `python eval/run_eval.py` runs them with an API key (about US$0.01 each on DeepSeek) and
+writes a sheet to label by hand; the GitHub Action **live evaluation** does the same from the Actions tab
+once the repository secret `DEEPSEEK_API_KEY` is set.
+
 ## Case study
 
 **Problem.** Small exporters still find new buyers through referrals, trade fairs, social media and data dug up online by hand. It is slow, and a lot of what you find online is wrong or out of date: one by one checks take too much time, referrals are limited and everyone is chasing the same buyers. An AI can list company names in seconds, but a list you can't trust is worth nothing.
@@ -86,7 +118,9 @@ Then you work through the list like in a sales tool: a table of leads, a detail 
 | `app.py` | Streamlit interface (English and Chinese), sample result, daily limits, feedback |
 | `public_usage.py` | Daily limits for the public version and a log reader for usage stats |
 | `eval/score_results.py` | Recomputes the metrics from saved results, no API key needed |
-| `tests/` | 61 automated tests, no API key needed |
+| `tests/` | 85 automated tests, no API key needed |
+| `eval/offline_cases.json`, `eval/offline_eval.py` | 225 hand-labelled inputs for the checks, scored offline |
+| `eval/cases.json`, `eval/run_eval.py` | 100 real searches to run with an API key and label by hand |
 
 ## Run it yourself
 
@@ -123,7 +157,7 @@ APP_PASSWORD = "choose-a-password"
 
 ## Tests
 
-61 automated tests, one or more for every issue found in review (logic bugs, trust issues and usability problems). Every network call is replaced, so they run without an API key. They also run on every push (badge at the top).
+85 automated tests, one or more for every issue found in review (logic bugs, trust issues and usability problems) and for every check in the offline benchmark. Every network call is replaced, so they run without an API key. They also run on every push (badge at the top), together with the offline benchmark and a check of the evaluation case file.
 
 ```bash
 pip install -r requirements-dev.txt
@@ -147,7 +181,7 @@ Each search and each thumbs up or down is written to the app logs as one line st
 
 ## Limitations
 
-- Results so far come from one search (one product, one country). Other markets may do better or worse.
+- Live results so far come from one search (one product, one country). The 100-case set covers other markets but has not been run yet; the offline benchmark only measures the checks, not the AI's picks.
 - Web search misses companies with little online presence, and it can't verify emails or phone numbers.
 - Searches and statuses are kept only while the browser tab is open.
 - The daily limits live in memory, so they reset when the app restarts, and a determined visitor can get around the per-visitor limit.

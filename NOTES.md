@@ -164,3 +164,35 @@ someone (demand for a report checked by hand), and whether the thumbs up rate go
 ## What I learned
 
 [Write this part yourself: two or three sentences in your own words.]
+
+## Expanded evaluation set (Nov 2026)
+
+Rounds 1 to 7 all used one search: stainless steel kitchen hardware for Spain. The evaluation set in
+`eval/cases.json` now has 83 cases, with that search kept as case BF001.
+
+**What it covers**
+- 37 countries: 29 cases in Europe (17 countries), 16 in the Middle East, 15 in Latin America,
+  14 in Southeast Asia and 9 in North America (US and Canada).
+- Products: food packaging (13), machinery (11), textiles (11), cosmetics OEM (11), home and furniture (10),
+  electronic components (10), hardware (6) and a few others (building materials, lighting, auto parts, toys,
+  sports, pet, garden, tools).
+- 10 cases are typed in Chinese, to check that translation still finds local companies.
+
+**How each case is judged.** Every case gives the input (product, country, seller), who counts as a buyer
+(`counts_as_buyer`) and what a false buyer looks like for that product (`false_buyers`), plus a note on the main trap.
+Some false buyers depend on the product: a garment maker is a buyer of fabric, a coffee roaster is a buyer of coffee bags,
+and for cosmetics OEM the buyer is the brand owner, while a local contract manufacturer is a competitor.
+Each company is labelled by hand with one of: buyer, end_user, manufacturer, platform, directory, service,
+wrong_country, not_found, unclear (definitions are in the file). BF001 also lists the two false buyers found in round 7.
+
+**How to run it**
+
+```bash
+python eval/run_eval.py --check          # check the case file, no API key needed
+python eval/run_eval.py --limit 5        # first 5 cases, needs the same API key as the app
+python eval/run_eval.py                  # all 83 cases
+```
+
+Each run is saved in `eval/runs/<time>/`: one JSON file per case, `summary.json` with the automatic metrics
+(fully verified buyers, official website confirmed, quotes checked, possible manufacturers flagged) and `labels.csv`
+with one row per company and an empty `hand_label` column to fill in. Emails are not drafted during an evaluation run.

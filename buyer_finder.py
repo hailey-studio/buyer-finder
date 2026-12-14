@@ -193,17 +193,37 @@ def _text_from(response) -> str:
     return "".join(block.text for block in response.content if block.type == "text")
 
 
+def _loads_lenient(text: str):
+    """json.loads, and if that fails, once more without trailing commas ("[{...},]"), a common model slip."""
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        return json.loads(re.sub(r",\s*([\]}])", r"\1", text))
+
+
 def _extract_json(text: str):
-    """Pull the JSON array out of <json>...</json> tags."""
+    """Pull the JSON array out of <json>...</json> tags.
+    Also copes with a trailing comma, and with text before the list that has its own brackets
+    ("see [1] and [2]"): then the first bracket that starts a list of companies is used."""
     match = re.search(r"<json>(.*?)</json>", text, re.DOTALL)
     raw = match.group(1) if match else text
     start, end = raw.find("["), raw.rfind("]")
     if start == -1 or end == -1:
         raise ValueError("The agent did not return a list of companies. Please try again.")
     try:
-        data = json.loads(raw[start : end + 1])
+        data = _loads_lenient(raw[start : end + 1])
     except json.JSONDecodeError as e:
-        raise ValueError("The agent's answer was cut off or badly formatted. Please try again.") from e
+        data = None
+        for m in re.finditer(r"\[", raw):
+            try:
+                candidate = _loads_lenient(raw[m.start() : end + 1])
+            except json.JSONDecodeError:
+                continue
+            if isinstance(candidate, list) and (not candidate or any(isinstance(x, dict) for x in candidate)):
+                data = candidate
+                break
+        if data is None:
+            raise ValueError("The agent's answer was cut off or badly formatted. Please try again.") from e
     if not isinstance(data, list):
         raise ValueError("The agent did not return a list of companies. Please try again.")
     return [c for c in data if isinstance(c, dict)]
@@ -255,6 +275,11 @@ NOT_A_BUYER_DOMAINS = (
     "yellowpages", "paginasamarillas", "yelp.", "linkedin.com", "facebook.com",
     "instagram.com", "twitter.com", "x.com", "youtube.com", "tiktok.com",
     "indeed.", "glassdoor.", "wikipedia.org", "amazon.",
+    # Marketplaces and supplier directories in other markets (expanded evaluation set, Nov 2026)
+    "tradekey.", "exportersindia.", "go4worldbusiness.", "ecplaza.", "tradewheel.", "ebay.", "etsy.",
+    "mercadolibre.", "mercadolivre.", "lazada.", "shopee.", "tokopedia.", "noon.com", "jumia.",
+    "thomasnet.com", "wlw.", "gelbeseiten.", "pagesjaunes.", "paginegialle.", "goudengids.", "yell.com",
+    "hotfrog.", "manta.com",
 )
 
 # Sites that list companies but are not the company's own website (found in real test runs).
@@ -264,7 +289,37 @@ DIRECTORY_DOMAINS = NOT_A_BUYER_DOMAINS + (
     "infoempresa.", "dnb.com", "crunchbase.", "opencorporates.", "cylex", "infobel.",
     "datoscif.", "iberinform.", "libreborme.", "emis.com", "signalhire.", "apollo.io",
     "lusha.", "kompass.", "google.", "bing.", "maps.", "wikipedia.", "pinterest.",
+    # Trade data sites ("top hinge importers in Spain"): they name real importers, but are not their sites
+    "volza.", "panjiva.", "importgenius.", "importyeti.", "tradeatlas.", "seair.", "zauba", "52wmb.",
+    "tendata.", "bbb.org",
 )
+
+
+def _host(link: str) -> str:
+    """The host name of a link, lower case, without "www." and port: "https://www.Micel.es/x" -> "micel.es"."""
+    host = urllib.parse.urlparse(link if "//" in link else "https://" + link).netloc.lower().split(":")[0]
+    return host[4:] if host.startswith("www.") else host
+
+
+def _domain_listed(link: str, domains) -> bool:
+    """True if the link's host is one of these sites. Entries are matched on whole name parts, so "x.com"
+    matches x.com but not grupinox.com, and "amazon." matches amazon.es but not someamazon.es.
+    Entries without a dot ("yellowpages", "cylex") may appear anywhere in the host.
+    (Before Nov 2026 this was a plain substring test, which threw away every buyer whose domain ended in
+    "x.com", such as stainless steel "inox" distributors.)"""
+    host = _host(link or "")
+    if not host:
+        return False
+    for d in domains:
+        if "." not in d:
+            if d in host:
+                return True
+        elif d.endswith("."):
+            if re.search(rf"(^|\.){re.escape(d)}", host):
+                return True
+        elif host == d or host.endswith("." + d):
+            return True
+    return False
 
 LEGAL_WORDS = {"sl", "slu", "sa", "sau", "s", "l", "u", "a", "ltd", "llc", "inc", "gmbh", "srl",
                "spa", "group", "grupo", "co", "company", "the", "de", "y", "and", "del", "la", "el",
@@ -300,9 +355,8 @@ def _made_of(label: str, words: set) -> bool:
 def _looks_like_official_site(link: str, name: str) -> bool:
     """True if the link is not a directory and its domain name is built from the company's own name.
     Accepts monastil.es, herrajesmonastil.es, verdu-herrajes.com; rejects cauchoverdu.com (another company)."""
-    host = urllib.parse.urlparse(link if "//" in link else "https://" + link).netloc.lower()
-    host = host.replace("www.", "")
-    if not host or any(d in host for d in DIRECTORY_DOMAINS):
+    host = _host(link)
+    if not host or _domain_listed(host, DIRECTORY_DOMAINS):
         return False
     label = host.split(".")[0].translate(ACCENTS).replace("-", "")
     distinctive = [w.translate(ACCENTS) for w in _name_words(name)]
@@ -407,6 +461,18 @@ COUNTRY_TLDS = {
     "chile": "cl", "智利": "cl", "colombia": "co", "哥伦比亚": "co", "india": "in", "印度": "in",
     "saudi arabia": "sa", "沙特": "sa", "沙特阿拉伯": "sa", "turkey": "com.tr", "土耳其": "com.tr",
     "australia": "com.au", "澳大利亚": "com.au", "japan": "jp", "日本": "jp", "vietnam": "vn", "越南": "vn",
+    # Added with the expanded evaluation set (Nov 2026), so every test country gets local domain guesses
+    # and the country check. US companies almost all use .com, so .com is the "local" ending there.
+    "united states": "com", "usa": "com", "us": "com", "美国": "com", "canada": "ca", "加拿大": "ca",
+    "united arab emirates": "ae", "uae": "ae", "阿联酋": "ae", "qatar": "qa", "卡塔尔": "qa",
+    "kuwait": "com.kw", "科威特": "com.kw", "egypt": "com.eg", "埃及": "com.eg",
+    "indonesia": "co.id", "印度尼西亚": "co.id", "印尼": "co.id", "thailand": "co.th", "泰国": "co.th",
+    "malaysia": "com.my", "马来西亚": "com.my", "philippines": "com.ph", "菲律宾": "com.ph",
+    "singapore": "com.sg", "新加坡": "com.sg", "argentina": "com.ar", "阿根廷": "com.ar",
+    "peru": "com.pe", "秘鲁": "com.pe", "belgium": "be", "比利时": "be", "austria": "at", "奥地利": "at",
+    "switzerland": "ch", "瑞士": "ch", "sweden": "se", "瑞典": "se", "denmark": "dk", "丹麦": "dk",
+    "ireland": "ie", "爱尔兰": "ie", "greece": "gr", "希腊": "gr", "romania": "ro", "罗马尼亚": "ro",
+    "czech republic": "cz", "czechia": "cz", "捷克": "cz", "south africa": "co.za", "南非": "co.za",
 }
 
 
@@ -414,6 +480,15 @@ COUNTRY_TLDS = {
 # The model's "type" field said "distributor" for a company whose own homepage says
 # "FERRAMOL, desde 1979, diseña y fabrica tiradores y pomos". So the page text is checked too.
 # Patterns run on text that is lower case with all accents removed.
+# A word between "is a" and "manufacturer" may be an adjective ("a leading Italian manufacturer"), but not a
+# trade role or a preposition: "Vertriebspartner führender Hersteller", "distributeur du fabricant",
+# "the exclusive distributor of manufacturer X" are distributors talking about their suppliers (Nov 2026).
+_NOT_ROLE = (r"(?!(?:distribu|import|export|agent|agenz|represent|rappresent|vertret|vertrieb|partner|resell|"
+             r"revend|rivend|handel|handl|dealer|wholesal|grossist|grossh|supplier|fournisseur|fornitor|"
+             r"lieferant|stockist|retail)\w*\s)")
+_NOT_PREP = r"(?!(?:for|of|by|from|with|del|dei|degli|delle|des|du|di|da|von|vom|fur|mit|per|para|pour|van|de)\s)"
+_ADJ = rf"{_NOT_ROLE}{_NOT_PREP}\w+\s+"
+
 MAKER_CUES = [re.compile(p) for p in (
     # Spanish / Portuguese
     r"\bfabricamos\b", r"\bproduzimos\b",
@@ -426,20 +501,37 @@ MAKER_CUES = [re.compile(p) for p in (
     # German
     r"\bwir\s+(fertigen|produzieren|entwickeln\s+und\s+(fertigen|produzieren))\b", r"\bwir\s+stellen\b[^.]{0,60}\bher\b",
     r"\b(eigene|eigener|eigenen)\s+(herstellung|fertigung|produktion)\b",
-    r"\b(ist|sind)\s+(ein|eine|einer\s+der)?\s*(\w+\s+){0,2}hersteller\b", r"\bunsere?\s+(fabrik|fertigung|produktionsstatte)\b",
+    r"\bwir\s+sind\s+(ein|eine|einer\s+der)?\s*(" + _ADJ + r"){0,2}hersteller\b",
+    r"\bunsere?\s+(fabrik|fertigung|produktionsstatte)\b",
     # French
     r"\bnous\s+(fabriquons|produisons|concevons\s+et\s+fabriquons)\b", r"\bnotre\s+usine\b",
-    r"\b(sommes|est)\s+(un\s+)?(\w+\s+){0,2}fabricant\b",
+    r"\bnous\s+sommes\s+(un\s+)?(" + _ADJ + r"){0,2}fabricant\b",
     # Italian
     r"\b(fabbrichiamo|produciamo)\b", r"\b(il\s+)?nostro\s+stabilimento\b", r"\bnostra\s+(fabbrica|produzione)\b",
-    r"\bsiamo\s+(un\s+|una\s+)?(\w+\s+){0,2}(produttori?|fabbricanti?|azienda\s+produttrice)\b",
+    r"\bsiamo\s+(un\s+|una\s+|un')?(" + _ADJ + r"){0,2}(produttori?|fabbricanti?|azienda\s+produttrice)\b",
     # English
     r"\bwe\s+(design\s+and\s+|develop\s+and\s+)?(manufacture|produce|fabricate)\b", r"\bmanufacture\s+our\b",
-    r"\bour\s+(own\s+)?(factory|factories|manufacturing\s+(plant|facility|facilities|site))\b",
-    r"\b(we\s+are|is)\s+(a|an|the)\s+(\w+\s+){0,3}manufacturer\b", r"\bin-house\s+(production|manufacturing)\b",
+    r"\bwe\s+have\s+been\s+(manufacturing|producing)\b",
+    r"\bour\s+(own\s+)?(factory|factories|manufacturing\s+(plant|facility|facilities|site)|production\s+"
+    r"(plant|plants|facility|facilities|site|sites|line|lines))\b",
+    r"\bwe\s+are\s+(a|an|the)\s+(" + _ADJ + r"){0,3}manufacturer\b",
+    r"\bwe\s+are\s+one\s+of\s+the\s+(" + _ADJ + r"){0,3}(manufacturers|producers)\b",
+    r"\bin-house\s+(production|manufacturing)\b",
     # A heading that starts with "Factory of ..." / "Manufacturers of ..." (weakest, so last)
     r"^(fabrica|fabricantes?|manufacturers?|hersteller|fabricant|produttori?)\s+(de|of|von|fur|di)\b",
 )]
+
+# "X is a manufacturer" can be about anyone: on a distributor's own site it is often a supplier brand
+# ("Hettich is a leading manufacturer of hinges"). These count only in a sentence that names the company.
+NAMED_MAKER_CUES = [re.compile(p) for p in (
+    r"\b(ist|sind)\s+(ein|eine|einer\s+der)?\s*(" + _ADJ + r"){0,2}hersteller\b",
+    r"\b(sommes|est)\s+(un\s+)?(" + _ADJ + r"){0,2}fabricant\b",
+    r"\b(is|are)\s+(a|an|the)\s+(" + _ADJ + r"){0,3}manufacturer\b",
+    r"\b(is|are)\s+one\s+of\s+the\s+(" + _ADJ + r"){0,3}(manufacturers|producers)\b",
+)]
+# "The company is a leading manufacturer" / "Unser Unternehmen ist Hersteller" is about the company itself
+SELF_REFERENCE = re.compile(r"\b(the|our|this)\s+(company|firm|group|business)\b|\b(unser|unsere|das)\s+unternehmen\b"
+                            r"|\b(la|notre|cette|l')\s*(societe|entreprise)\b|\b(la\s+nostra|l')\s*azienda\b")
 
 # They have the product made for them under their own brand: that is an OEM buyer, not a manufacturer.
 OEM_BUYER_CUES = [re.compile(p) for p in (
@@ -472,11 +564,21 @@ def maker_sentence(text: str, name: str = "", about_company_only: bool = False) 
     sentences = _sentences(text)
     plain = [_plain(s) for s in sentences]
     words = [_plain(w) for w in _name_words(name)] if name else []
-    for cue in MAKER_CUES:
+
+    def names_company(s):
+        return any(re.search(rf"\b{re.escape(w)}\b", s) for w in words)
+
+    def about_itself(s):
+        return names_company(s) or SELF_REFERENCE.search(s)
+    # Cues that need the company's name: with no usable name, they count anywhere (as before)
+    cues = [(c, False) for c in MAKER_CUES[:-1]] + [(c, bool(words)) for c in NAMED_MAKER_CUES] + [(MAKER_CUES[-1], False)]
+    for cue, needs_subject in cues:
         for i, s in enumerate(plain):
             if not cue.search(s):
                 continue
-            if about_company_only and not any(re.search(rf"\b{re.escape(w)}\b", s) for w in words):
+            if about_company_only and not names_company(s):
+                continue
+            if needs_subject and not about_itself(s):
                 continue
             nearby = " ".join(plain[max(0, i - 1): i + 2])
             if any(oem.search(nearby) for oem in OEM_BUYER_CUES):
@@ -508,10 +610,21 @@ def flag_maker(company: dict, text: str, url: str, about_company_only: bool = Fa
 # Portuguese manufacturer: Portuguese text, +351 phone number, postal code 3754-909 Águeda.
 GENERIC_TLDS = {"com", "net", "org", "eu", "info", "biz", "io", "co", "shop", "store", "online", "site", "global"}
 TLD_LANGS = {"es": {"es", "ca"}, "mx": {"es"}, "cl": {"es"}, "co": {"es"}, "pt": {"pt"}, "com.br": {"pt"},
-             "de": {"de"}, "fr": {"fr"}, "it": {"it"}, "co.uk": {"en"}, "in": {"en"}, "com.au": {"en"}}
+             "de": {"de"}, "fr": {"fr"}, "it": {"it"}, "co.uk": {"en"}, "in": {"en"}, "com.au": {"en"},
+             "com.ar": {"es"}, "com.pe": {"es"}, "at": {"de"}, "ch": {"de", "fr", "it"}, "ca": {"en", "fr"},
+             "com": {"en", "es"}, "ie": {"en"}, "co.za": {"en"},
+             # Markets whose own languages can't be detected here (Arabic, Thai, Dutch, ...): a page in
+             # Spanish, Portuguese, German, French or Italian still points to another country.
+             "be": {"fr", "de"}, "ae": {"en"}, "sa": {"en"}, "qa": {"en"}, "com.kw": {"en"}, "com.eg": {"en"},
+             "co.id": {"en"}, "co.th": {"en"}, "com.my": {"en"}, "com.ph": {"en"}, "com.sg": {"en"},
+             "vn": {"en"}, "jp": {"en"}}
 PHONE_CODES = {"es": "34", "pt": "351", "mx": "52", "de": "49", "fr": "33", "it": "39", "com.br": "55",
                "co.uk": "44", "nl": "31", "pl": "48", "cl": "56", "co": "57", "in": "91", "sa": "966",
-               "com.tr": "90", "com.au": "61", "jp": "81", "vn": "84"}
+               "com.tr": "90", "com.au": "61", "jp": "81", "vn": "84",
+               "ae": "971", "qa": "974", "com.kw": "965", "com.eg": "20", "co.id": "62", "co.th": "66",
+               "com.my": "60", "com.ph": "63", "com.sg": "65", "com.ar": "54", "com.pe": "51", "be": "32",
+               "at": "43", "ch": "41", "se": "46", "dk": "45", "ie": "353", "gr": "30", "ro": "40",
+               "cz": "420", "co.za": "27"}
 POSTAL_PATTERNS = {"pt": r"\b\d{4}-\d{3}\b", "com.br": r"\b\d{5}-\d{3}\b"}
 LANG_NAMES = {"es": "Spanish", "pt": "Portuguese", "de": "German", "fr": "French", "it": "Italian", "en": "English"}
 # Short words that appear in one language and not in its neighbours (no "la", "de", "a", "con", "una", "e")
@@ -544,7 +657,9 @@ def country_mismatch(url: str, text: str, country: str) -> str:
     reasons = []
     known = set(COUNTRY_TLDS.values()) | {"uk", "br", "tr", "au", "at", "ch", "be", "ar", "pe", "cn", "us"}
     suffix = next((t for t in sorted(known, key=len, reverse=True) if host.endswith("." + t)), "")
-    if suffix and suffix != target and suffix not in GENERIC_TLDS:
+    # .pe and .com.pe, .uk and .co.uk are the same country; for the US, .us counts as local too
+    same = suffix.split(".")[-1] == target.split(".")[-1] or (target == "com" and suffix == "us")
+    if suffix and not same and suffix not in GENERIC_TLDS:
         reasons.append(f"domain ends in .{suffix}")
     lang = _page_language(text)
     if lang and lang != "en" and target in TLD_LANGS and lang not in TLD_LANGS[target]:
@@ -648,9 +763,8 @@ TIERS = {5: "Very high / 极高", 4: "High / 高", 3: "Medium / 中"}
 
 
 def _is_not_a_buyer(company) -> bool:
-    site = (company.get("website") or "").lower()
-    kind = (company.get("type") or "").lower()
-    return any(d in site for d in NOT_A_BUYER_DOMAINS) or kind in ("manufacturer", "supplier")
+    kind = (company.get("type") or "").strip().lower()
+    return _domain_listed(company.get("website") or "", NOT_A_BUYER_DOMAINS) or kind in ("manufacturer", "supplier")
 
 
 def _linkedin_search(company) -> str:
@@ -659,12 +773,29 @@ def _linkedin_search(company) -> str:
     return f"https://www.linkedin.com/search/results/people/?keywords={name}"
 
 
+# Legal forms and filler words that don't change which company a name refers to
+LEGAL_FORMS = {"sl", "slu", "sa", "sau", "sas", "sarl", "srl", "spa", "snc", "ltd", "limited", "llc", "inc",
+               "incorporated", "corp", "corporation", "co", "company", "cia", "plc", "pty", "gmbh", "mbh", "ag",
+               "kg", "ohg", "ug", "bv", "nv", "oy", "ab", "as", "aps", "sro", "sp", "z", "oo", "lda", "ltda",
+               "llp", "lp", "pte", "bhd", "sdn", "tbk", "pt", "jsc", "wll", "fze", "fzco", "fzc", "fzllc",
+               "the", "and", "y", "e", "et", "und"}
+
+
+def _name_key(name: str) -> str:
+    """A name in a form that ignores case, accents, punctuation, the legal form and anything in brackets,
+    so "Ferramol, S.L.U.", "FERRAMOL SLU" and "Ferramol S.L.U" count as one company."""
+    plain = _plain(re.sub(r"\(.*?\)", " ", name or "")).replace(".", "").replace("&", " and ")
+    words = re.findall(r"[a-z0-9]+", plain)
+    core = [w for w in words if w not in LEGAL_FORMS]
+    return " ".join(core or words)
+
+
 def _clean(companies: list) -> list:
     """Remove duplicates (same website or same name) and sort by fit score."""
     seen, result = set(), []
     for c in companies:
         key = (c.get("website") or "").lower().replace("https://", "").replace("http://", "").replace("www.", "").strip("/")
-        key = key or (c.get("name") or "").lower().strip()
+        key = key or _name_key(c.get("name") or "")
         if key and key in seen:
             continue
         seen.add(key)
@@ -687,6 +818,11 @@ COUNTRY_NAMES_EN = {
     "巴西": "Brazil", "智利": "Chile", "哥伦比亚": "Colombia", "印度": "India", "沙特": "Saudi Arabia",
     "沙特阿拉伯": "Saudi Arabia", "土耳其": "Turkey", "澳大利亚": "Australia", "日本": "Japan", "越南": "Vietnam",
     "加拿大": "Canada", "阿联酋": "United Arab Emirates", "南非": "South Africa", "俄罗斯": "Russia",
+    "卡塔尔": "Qatar", "科威特": "Kuwait", "埃及": "Egypt", "印度尼西亚": "Indonesia", "印尼": "Indonesia",
+    "泰国": "Thailand", "马来西亚": "Malaysia", "菲律宾": "Philippines", "新加坡": "Singapore",
+    "阿根廷": "Argentina", "秘鲁": "Peru", "比利时": "Belgium", "奥地利": "Austria", "瑞士": "Switzerland",
+    "瑞典": "Sweden", "丹麦": "Denmark", "爱尔兰": "Ireland", "希腊": "Greece", "罗马尼亚": "Romania",
+    "捷克": "Czech Republic",
 }
 
 
@@ -735,7 +871,7 @@ def _dedupe_by_website(companies: list) -> list:
     best = {}
     for c in companies:
         host = urllib.parse.urlparse(c.get("website") or "").netloc.lower().replace("www.", "")
-        key = host or f'name:{(c.get("name") or "").lower().strip()}'
+        key = host or f'name:{_name_key(c.get("name") or "")}'
         if key not in best or c.get("fit_score", 0) > best[key].get("fit_score", 0):
             best[key] = c
     kept = set(map(id, best.values()))

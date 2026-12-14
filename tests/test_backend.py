@@ -250,3 +250,95 @@ def test_R7_guessed_site_by_ccTLD_is_rejected_and_right_country_is_kept(monkeypa
     c = {"name": "HERRAJES FERRAMOL, S.L.U.", "website": ""}
     bf.find_missing_websites([c], "Spain", bf.Usage())
     assert c["website"] == "https://ferramol.com" and c["website_guessed"] and c["maker_flag"]
+
+
+# ---------- Nov 2026: offline checks reviewed while building the expanded evaluation set ----------
+def test_N1_domain_lists_match_whole_names_not_substrings():
+    """"x.com" in the not-a-buyer list used to drop every domain ending in "x.com", e.g. inox distributors."""
+    for site in ("https://www.grupinox.com", "https://ferrox.com", "https://fedex.com", "https://bitmaps.es"):
+        assert not bf._is_not_a_buyer({"website": site}), site
+    for site in ("https://x.com/grupinox", "https://www.amazon.es/dp/1", "https://es.wikipedia.org/wiki/X",
+                 "https://www.alibaba.com/x", "https://shopee.co.id/x", "https://www.paginasamarillas.es/x"):
+        assert bf._is_not_a_buyer({"website": site}), site
+    assert bf._looks_like_official_site("https://www.grupinox.com", "Grupinox S.L.")
+    # Trade data sites name real importers, so they are not dropped as companies, but they are never their website
+    assert not bf._is_not_a_buyer({"website": "https://www.volza.com/p/hinges/importers/spain"})
+    assert not bf._looks_like_official_site("https://www.volza.com/company/grupinox", "Grupinox")
+    out = bf._clean([{"name": "Grupinox S.L.", "website": "grupinox.com", **FULL_SCORE}])
+    assert [c["name"] for c in out] == ["Grupinox S.L."]
+
+
+def test_N2_distributors_talking_about_their_suppliers_are_not_flagged():
+    for text in ("We are the exclusive distributor of manufacturer Blum in Spain.",
+                 "Wir sind Vertriebspartner führender Hersteller.",
+                 "La société est distributeur du fabricant italien Salice.",
+                 "Siamo distributori dei produttori migliori.",
+                 "We are an authorised dealer for a leading manufacturer."):
+        assert bf.maker_sentence(text, "Grupinox S.L.") == "", text
+
+
+def test_N2_a_supplier_brand_on_the_buyers_own_site_is_not_the_buyer():
+    """"Hettich is a leading manufacturer" on a distributor's site is about Hettich, not the distributor."""
+    assert bf.maker_sentence("Hettich is a leading manufacturer of hinges.", "Grupinox S.L.") == ""
+    assert bf.maker_sentence("Grupinox is a leading manufacturer of hinges.", "Grupinox S.L.") != ""
+    assert bf.maker_sentence("The company is a leading manufacturer of hinges.", "Grupinox S.L.") != ""
+    assert bf.maker_sentence("Unser Unternehmen ist ein führender Hersteller.", "Grupinox GmbH") != ""
+    # Without a name to compare (old callers), the sentence still counts
+    assert bf.maker_sentence("Hettich is a leading manufacturer of hinges.") != ""
+
+
+def test_N2_more_ways_of_saying_we_make_it():
+    for text in ("We are one of the leading manufacturers of hinges in Europe.",
+                 "Our production facility in Valencia opened in 1990.",
+                 "We have been manufacturing drawer slides since 1975.",
+                 "Wir sind ein führender Hersteller von Scharnieren.",
+                 "Nous sommes le premier fabricant de charnières.",
+                 "Siamo un'azienda produttrice di cerniere."):
+        assert bf.maker_sentence(text, "Grupinox S.L.") == text, text
+
+
+def test_N3_every_country_in_the_evaluation_set_gets_the_country_check():
+    assert bf.country_mismatch("https://foo.de", "", "United Arab Emirates") == "domain ends in .de"
+    assert "domain ends in .com.br" in bf.country_mismatch("https://foo.com.br", "", "United States")
+    assert "page is in Spanish" in bf.country_mismatch("https://foo.com", "el y los las del " * 10, "Thailand")
+    # The same country written two ways is not a mismatch
+    assert bf.country_mismatch("https://foo.pe", "", "Peru") == ""
+    assert bf.country_mismatch("https://foo.com.pe", "", "Peru") == ""
+    assert bf.country_mismatch("https://foo.us", "", "United States") == ""
+    assert bf.country_mismatch("https://foo.ch", "Wir sind und die der das mit " * 4, "Switzerland") == ""
+    assert bf._guess_domains("Siam Packaging Co Ltd", "Thailand")[0] == "https://siam.co.th"
+    assert bf._guess_domains("Acme Supply Inc", "United States") == [
+        "https://acme.com", "https://acmesupply.com", "https://acme-supply.com"]
+
+
+def test_N3_new_chinese_country_names_need_no_ai_call():
+    calls = fake_client("unused")
+    for zh, en in (("泰国", "Thailand"), ("印度尼西亚", "Indonesia"), ("秘鲁", "Peru"), ("捷克", "Czech Republic")):
+        assert bf.to_english("hinges", zh, bf.Usage()) == ("hinges", en)
+    assert calls == []
+
+
+def test_N4_json_with_small_mistakes_is_still_read():
+    assert bf._extract_json('<json>[{"name": "A"},]</json>') == [{"name": "A"}]
+    assert bf._extract_json('See results [1] and [2].\n[{"name": "A"}, {"name": "B"}]') == [{"name": "A"}, {"name": "B"}]
+    assert bf._extract_json('<json>{"companies": [{"name": "A"}]}</json>') == [{"name": "A"}]
+    assert bf._extract_json("<json>[]</json>") == []
+    for bad in ('<json>[{"name": "A", </json>', "no list here", "[1] and [2]"):
+        try:
+            out = bf._extract_json(bad)
+        except ValueError:
+            continue
+        assert out == [], bad          # "[1] and [2]" holds no companies
+
+
+def test_N5_same_company_with_a_different_legal_form_is_one_row():
+    assert bf._name_key("Ferramol, S.L.U.") == bf._name_key("FERRAMOL SLU") == bf._name_key("Ferramol S.L.U") == "ferramol"
+    assert bf._name_key("Verdú (Joaquín Verdú Díaz, S.L.U.)") == bf._name_key("Verdu S.L.")
+    assert bf._name_key("PT Sinar Jaya Tbk") == "sinar jaya"
+    assert bf._name_key("A Trading") != bf._name_key("B Trading")
+    out = bf._clean([{"name": "Ferramol, S.L.U.", **FULL_SCORE}, {"name": "FERRAMOL SLU", **FULL_SCORE},
+                     {"name": "Other S.A.", **FULL_SCORE}])
+    assert [c["name"] for c in out] == ["Ferramol, S.L.U.", "Other S.A."]
+    rows = [{"name": "Verdu S.L.", "website": "", "fit_score": 3.0},
+            {"name": "Verdú (Joaquín Verdú Díaz, S.L.U.)", "website": "", "fit_score": 5.0}]
+    assert [c["fit_score"] for c in bf._dedupe_by_website(rows)] == [5.0]
